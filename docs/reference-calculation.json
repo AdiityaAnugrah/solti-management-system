@@ -1,0 +1,1014 @@
+{
+  "created_time": "2026-12-07T04:49:33.992Z",
+  "modified_time": "2026-12-07T04:55:14.034Z",
+  "spreadsheetId": "1rwG5Ie2OobnCJXhsPJ1uE0t1M4GMgdgcpHTzBslDfZ8",
+  "spreadsheetUrl": "https://docs.google.com/spreadsheets/d/1rwG5Ie2OobnCJXhsPJ1uE0t1M4GMgdgcpHTzBslDfZ8/edit",
+  "properties": {
+    "title": "RESET Solti costing",
+    "locale": "en_US",
+    "timeZone": "Europe/London"
+  },
+  "sheets": [
+    {
+      "properties": {
+        "sheetId": 683811887,
+        "title": "Solti OG recipe 178",
+        "index": 6,
+        "sheetType": "GRID",
+        "gridProperties": {
+          "rowCount": 43,
+          "columnCount": 26,
+          "hideGridlines": true
+        }
+      },
+      "data": [
+        {
+          "startRow": 9,
+          "startColumn": 2,
+          "rowData": [
+            {
+              "values": [
+                {
+                  "formattedValue": "178",
+                  "userEnteredValue": {
+                    "numberValue": 178
+                  },
+                  "effectiveValue": {
+                    "numberValue": 178
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "formattedValue": "1",
+                  "userEnteredValue": {
+                    "numberValue": 1
+                  },
+                  "effectiveValue": {
+                    "numberValue": 1
+                  }
+                }
+              ]
+            },
+            {},
+            {
+              "values": [
+                {
+                  "formattedValue": "177%",
+                  "userEnteredValue": {
+                    "numberValue": 1.77
+                  },
+                  "effectiveValue": {
+                    "numberValue": 1.77
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "startRow": 18,
+          "startColumn": 2,
+          "rowData": [
+            {
+              "values": [
+                {
+                  "formattedValue": "Tepung cakra",
+                  "userEnteredValue": {
+                    "stringValue": "Tepung cakra"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "Tepung cakra"
+                  }
+                },
+                {
+                  "formattedValue": "3375",
+                  "userEnteredValue": {
+                    "numberValue": 3375
+                  },
+                  "effectiveValue": {
+                    "numberValue": 3375
+                  }
+                },
+                {
+                  "formattedValue": "gram",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C19,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$F$11:$F$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "gram"
+                  }
+                },
+                {
+                  "formattedValue": "25,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C19,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$E$11:$E$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 25000
+                  }
+                },
+                {
+                  "formattedValue": "Rp250,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(xlookup(C19,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$G$11:$G$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 250000
+                  }
+                },
+                {
+                  "formattedValue": "Rp10",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(G19/F19,\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 10
+                  }
+                },
+                {
+                  "formattedValue": "Rp33,750",
+                  "userEnteredValue": {
+                    "formulaValue": "=IF(D19=0,\"\",D19*H19)"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 33750
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "formattedValue": "Tepung segitiga biru",
+                  "userEnteredValue": {
+                    "stringValue": "Tepung segitiga biru"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "Tepung segitiga biru"
+                  }
+                },
+                {
+                  "formattedValue": "2250",
+                  "userEnteredValue": {
+                    "numberValue": 2250
+                  },
+                  "effectiveValue": {
+                    "numberValue": 2250
+                  }
+                },
+                {
+                  "formattedValue": "gram",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C20,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$F$11:$F$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "gram"
+                  }
+                },
+                {
+                  "formattedValue": "25,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C20,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$E$11:$E$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 25000
+                  }
+                },
+                {
+                  "formattedValue": "Rp250,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(xlookup(C20,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$G$11:$G$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 250000
+                  }
+                },
+                {
+                  "formattedValue": "Rp10",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(G20/F20,\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 10
+                  }
+                },
+                {
+                  "formattedValue": "Rp22,500",
+                  "userEnteredValue": {
+                    "formulaValue": "=IF(D20=0,\"\",D20*H20)"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 22500
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "formattedValue": "Milk powder",
+                  "userEnteredValue": {
+                    "stringValue": "Milk powder"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "Milk powder"
+                  }
+                },
+                {
+                  "formattedValue": "300",
+                  "userEnteredValue": {
+                    "numberValue": 300
+                  },
+                  "effectiveValue": {
+                    "numberValue": 300
+                  }
+                },
+                {
+                  "formattedValue": "gram",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C21,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$F$11:$F$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "gram"
+                  }
+                },
+                {
+                  "formattedValue": "500",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C21,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$E$11:$E$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 500
+                  }
+                },
+                {
+                  "formattedValue": "Rp15,400",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(xlookup(C21,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$G$11:$G$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 15400
+                  }
+                },
+                {
+                  "formattedValue": "Rp31",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(G21/F21,\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 30.8
+                  }
+                },
+                {
+                  "formattedValue": "Rp9,240",
+                  "userEnteredValue": {
+                    "formulaValue": "=IF(D21=0,\"\",D21*H21)"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 9240
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "formattedValue": "Butter gc",
+                  "userEnteredValue": {
+                    "stringValue": "Butter gc"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "Butter gc"
+                  }
+                },
+                {
+                  "formattedValue": "0",
+                  "userEnteredValue": {
+                    "numberValue": 0
+                  },
+                  "effectiveValue": {
+                    "numberValue": 0
+                  }
+                },
+                {
+                  "formattedValue": "gram",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C22,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$F$11:$F$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "gram"
+                  }
+                },
+                {
+                  "formattedValue": "2,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C22,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$E$11:$E$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 2000
+                  }
+                },
+                {
+                  "formattedValue": "Rp520,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(xlookup(C22,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$G$11:$G$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 520000
+                  }
+                },
+                {
+                  "formattedValue": "Rp260",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(G22/F22,\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 260
+                  }
+                },
+                {
+                  "userEnteredValue": {
+                    "formulaValue": "=IF(D22=0,\"\",D22*H22)"
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "formattedValue": "Gula",
+                  "userEnteredValue": {
+                    "stringValue": "Gula"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "Gula"
+                  }
+                },
+                {
+                  "formattedValue": "375",
+                  "userEnteredValue": {
+                    "numberValue": 375
+                  },
+                  "effectiveValue": {
+                    "numberValue": 375
+                  }
+                },
+                {
+                  "formattedValue": "gram",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C23,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$F$11:$F$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "gram"
+                  }
+                },
+                {
+                  "formattedValue": "1,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C23,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$E$11:$E$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 1000
+                  }
+                },
+                {
+                  "formattedValue": "Rp15,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(xlookup(C23,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$G$11:$G$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 15000
+                  }
+                },
+                {
+                  "formattedValue": "Rp15",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(G23/F23,\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 15
+                  }
+                },
+                {
+                  "formattedValue": "Rp5,625",
+                  "userEnteredValue": {
+                    "formulaValue": "=IF(D23=0,\"\",D23*H23)"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 5625
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "formattedValue": "Garam",
+                  "userEnteredValue": {
+                    "stringValue": "Garam"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "Garam"
+                  }
+                },
+                {
+                  "formattedValue": "90",
+                  "userEnteredValue": {
+                    "numberValue": 90
+                  },
+                  "effectiveValue": {
+                    "numberValue": 90
+                  }
+                },
+                {
+                  "formattedValue": "gram",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C24,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$F$11:$F$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "gram"
+                  }
+                },
+                {
+                  "formattedValue": "8",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C24,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$E$11:$E$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 8
+                  }
+                },
+                {
+                  "formattedValue": "Rp3,870",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(xlookup(C24,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$G$11:$G$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 3870
+                  }
+                },
+                {
+                  "formattedValue": "Rp484",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(G24/F24,\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 483.75
+                  }
+                },
+                {
+                  "formattedValue": "Rp43,538",
+                  "userEnteredValue": {
+                    "formulaValue": "=IF(D24=0,\"\",D24*H24)"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 43537.5
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "formattedValue": "Yeast",
+                  "userEnteredValue": {
+                    "stringValue": "Yeast"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "Yeast"
+                  }
+                },
+                {
+                  "formattedValue": "90",
+                  "userEnteredValue": {
+                    "numberValue": 90
+                  },
+                  "effectiveValue": {
+                    "numberValue": 90
+                  }
+                },
+                {
+                  "formattedValue": "gram",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C25,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$F$11:$F$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "gram"
+                  }
+                },
+                {
+                  "formattedValue": "500",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C25,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$E$11:$E$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 500
+                  }
+                },
+                {
+                  "formattedValue": "Rp55,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(xlookup(C25,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$G$11:$G$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 55000
+                  }
+                },
+                {
+                  "formattedValue": "Rp110",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(G25/F25,\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 110
+                  }
+                },
+                {
+                  "formattedValue": "Rp9,900",
+                  "userEnteredValue": {
+                    "formulaValue": "=IF(D25=0,\"\",D25*H25)"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 9900
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "formattedValue": "Air es",
+                  "userEnteredValue": {
+                    "stringValue": "Air es"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "Air es"
+                  }
+                },
+                {
+                  "formattedValue": "3750",
+                  "userEnteredValue": {
+                    "numberValue": 3750
+                  },
+                  "effectiveValue": {
+                    "numberValue": 3750
+                  }
+                },
+                {
+                  "formattedValue": "ml",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C26,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$F$11:$F$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "ml"
+                  }
+                },
+                {
+                  "formattedValue": "19,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C26,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$E$11:$E$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 19000
+                  }
+                },
+                {
+                  "formattedValue": "Rp5,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(xlookup(C26,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$G$11:$G$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 5000
+                  }
+                },
+                {
+                  "formattedValue": "Rp0",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(G26/F26,\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 0.2631578947368421
+                  }
+                },
+                {
+                  "formattedValue": "Rp987",
+                  "userEnteredValue": {
+                    "formulaValue": "=IF(D26=0,\"\",D26*H26)"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 986.8421052631578
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "formattedValue": "Butter anchore ",
+                  "userEnteredValue": {
+                    "stringValue": "Butter anchore "
+                  },
+                  "effectiveValue": {
+                    "stringValue": "Butter anchore "
+                  }
+                },
+                {
+                  "formattedValue": "1763",
+                  "userEnteredValue": {
+                    "numberValue": 1763
+                  },
+                  "effectiveValue": {
+                    "numberValue": 1763
+                  }
+                },
+                {
+                  "formattedValue": "gram",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C27,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$F$11:$F$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "gram"
+                  }
+                },
+                {
+                  "formattedValue": "1,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C27,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$E$11:$E$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 1000
+                  }
+                },
+                {
+                  "formattedValue": "Rp140,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(xlookup(C27,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$G$11:$G$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 140000
+                  }
+                },
+                {
+                  "formattedValue": "Rp140",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(G27/F27,\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 140
+                  }
+                },
+                {
+                  "formattedValue": "Rp246,820",
+                  "userEnteredValue": {
+                    "formulaValue": "=IF(D27=0,\"\",D27*H27)"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 246820
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "formattedValue": "Bread improver",
+                  "userEnteredValue": {
+                    "stringValue": "Bread improver"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "Bread improver"
+                  }
+                },
+                {
+                  "formattedValue": "60",
+                  "userEnteredValue": {
+                    "numberValue": 60
+                  },
+                  "effectiveValue": {
+                    "numberValue": 60
+                  }
+                },
+                {
+                  "formattedValue": "gram",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C28,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$F$11:$F$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "gram"
+                  }
+                },
+                {
+                  "formattedValue": "500",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C28,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$E$11:$E$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 500
+                  }
+                },
+                {
+                  "formattedValue": "Rp50,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(xlookup(C28,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$G$11:$G$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 50000
+                  }
+                },
+                {
+                  "formattedValue": "Rp100",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(G28/F28,\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 100
+                  }
+                },
+                {
+                  "formattedValue": "Rp6,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=IF(D28=0,\"\",D28*H28)"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 6000
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "formattedValue": "Karagen",
+                  "userEnteredValue": {
+                    "stringValue": "Karagen"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "Karagen"
+                  }
+                },
+                {
+                  "formattedValue": "52.5",
+                  "userEnteredValue": {
+                    "numberValue": 52.5
+                  },
+                  "effectiveValue": {
+                    "numberValue": 52.5
+                  }
+                },
+                {
+                  "formattedValue": "gram",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C29,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$F$11:$F$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "gram"
+                  }
+                },
+                {
+                  "formattedValue": "1,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C29,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$E$11:$E$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 1000
+                  }
+                },
+                {
+                  "formattedValue": "Rp100,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(xlookup(C29,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$G$11:$G$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 100000
+                  }
+                },
+                {
+                  "formattedValue": "Rp100",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(G29/F29,\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 100
+                  }
+                },
+                {
+                  "formattedValue": "Rp5,250",
+                  "userEnteredValue": {
+                    "formulaValue": "=IF(D29=0,\"\",D29*H29)"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 5250
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "formattedValue": "Baker mix butter",
+                  "userEnteredValue": {
+                    "stringValue": "Baker mix butter"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "Baker mix butter"
+                  }
+                },
+                {
+                  "formattedValue": "300",
+                  "userEnteredValue": {
+                    "numberValue": 300
+                  },
+                  "effectiveValue": {
+                    "numberValue": 300
+                  }
+                },
+                {
+                  "formattedValue": "gram",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C30,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$F$11:$F$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "gram"
+                  }
+                },
+                {
+                  "formattedValue": "15,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C30,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$E$11:$E$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 15000
+                  }
+                },
+                {
+                  "formattedValue": "Rp110,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(xlookup(C30,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$G$11:$G$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 110000
+                  }
+                },
+                {
+                  "formattedValue": "Rp7",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(G30/F30,\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 7.333333333333333
+                  }
+                },
+                {
+                  "formattedValue": "Rp2,200",
+                  "userEnteredValue": {
+                    "formulaValue": "=IF(D30=0,\"\",D30*H30)"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 2200
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "formattedValue": "Baker mix butter",
+                  "userEnteredValue": {
+                    "stringValue": "Baker mix butter"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "Baker mix butter"
+                  }
+                },
+                {
+                  "formattedValue": "810",
+                  "userEnteredValue": {
+                    "numberValue": 810
+                  },
+                  "effectiveValue": {
+                    "numberValue": 810
+                  }
+                },
+                {
+                  "formattedValue": "gram",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C31,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$F$11:$F$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "gram"
+                  }
+                },
+                {
+                  "formattedValue": "15,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C31,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$E$11:$E$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 15000
+                  }
+                },
+                {
+                  "formattedValue": "Rp110,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(xlookup(C31,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$G$11:$G$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 110000
+                  }
+                },
+                {
+                  "formattedValue": "Rp7",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(G31/F31,\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 7.333333333333333
+                  }
+                },
+                {
+                  "formattedValue": "Rp5,940",
+                  "userEnteredValue": {
+                    "formulaValue": "=IF(D31=0,\"\",D31*H31)"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 5940
+                  }
+                }
+              ]
+            },
+            {
+              "values": [
+                {
+                  "formattedValue": "Esen susu ",
+                  "userEnteredValue": {
+                    "stringValue": "Esen susu "
+                  },
+                  "effectiveValue": {
+                    "stringValue": "Esen susu "
+                  }
+                },
+                {
+                  "formattedValue": "51.5",
+                  "userEnteredValue": {
+                    "numberValue": 51.5
+                  },
+                  "effectiveValue": {
+                    "numberValue": 51.5
+                  }
+                },
+                {
+                  "formattedValue": "ml",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C32,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$F$11:$F$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "stringValue": "ml"
+                  }
+                },
+                {
+                  "formattedValue": "500",
+                  "userEnteredValue": {
+                    "formulaValue": "=IFERROR(XLOOKUP(C32,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$E$11:$E$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 500
+                  }
+                },
+                {
+                  "formattedValue": "Rp140,000",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(xlookup(C32,'INGREDIENT LIST'!$D$11:$D$778,'INGREDIENT LIST'!$G$11:$G$778),\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 140000
+                  }
+                },
+                {
+                  "formattedValue": "Rp280",
+                  "userEnteredValue": {
+                    "formulaValue": "=iferror(G32/F32,\"\")"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 280
+                  }
+                },
+                {
+                  "formattedValue": "Rp14,420",
+                  "userEnteredValue": {
+                    "formulaValue": "=IF(D32=0,\"\",D32*H32)"
+                  },
+                  "effectiveValue": {
+                    "numberValue": 14420
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

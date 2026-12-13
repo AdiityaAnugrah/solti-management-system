@@ -21,6 +21,7 @@ dist/
 /docs/test-debug.txt
 /docs/baseline/
 /docs/reference-*.json
+!/docs/reference-calculation.json
 /docs/REFERENCE_DEMO_MANIFEST.json
 /referensi/
 
