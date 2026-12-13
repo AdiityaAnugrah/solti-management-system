@@ -84,7 +84,9 @@ Model tagihan saat ini berbasis penerimaan per PO, belum invoice terpisah/uang m
 
 ## Pemeriksaan
 
-GitHub Actions CI tersedia di `.github/workflows/ci.yml`: setiap push/pull request ke `main` menjalankan `npm ci` dan `npm run verify` dengan MariaDB fixture. Workflow ini **belum melakukan deploy otomatis**; deployment baru diaktifkan setelah UAT dan validasi VPS disetujui.
+GitHub Actions CI tersedia di `.github/workflows/ci.yml`: setiap push/pull request ke `main` menjalankan `npm ci`, `npm run verify`, membangun paket rilis terpisah untuk utama/demo, lalu memeriksa rujukan bundle dan ikon. Preflight menolak `index.html` source/dev (misalnya rujukan `/src/main.tsx`) agar tidak bisa dipasang sebagai halaman produksi. Workflow ini **belum melakukan deploy otomatis**; lihat `docs/DEPLOYMENT-PIPELINE.md` sebelum mengaktifkan deploy otomatis.
+
+Jangan menyalin `frontend/index.html` ke document root. Deploy harus mengambil `index.html` beserta aset pasangan hanya dari hasil `build:release` yang lulus `release-preflight`.
 
 ```powershell
 npm run check

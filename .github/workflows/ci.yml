@@ -41,3 +41,8 @@ jobs:
         run: npm ci
       - name: Type-check, test and build
         run: npm run verify
+      - name: Build and preflight deployment artifacts for main and demo
+        run: |
+          node scripts/build-release.mjs --out=release-builds/ci
+          node scripts/release-preflight.mjs release-builds/ci
+          node scripts/release-preflight-test.mjs release-builds/ci
