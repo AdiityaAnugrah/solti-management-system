@@ -1,0 +1,87 @@
+SOLTI — penjualan siap stok dan rekap harian
+Workspace: C:\xampp\htdocs\solti
+
+Changed field: routePermissions pada backend/src/rbac.ts.
+POST /api/v1/sales => sales.write
+POST /api/v1/sales/reopen => sales.reverse
+Additional routes: sales products, scope, list, detail, preview.
+Feature implementation: backend/src/sales.ts, frontend/src/pages/Sales.tsx, database/migrations/006_sales.sql.
+DB session initialization: backend/src/db.ts SET time_zone='+00:00' on every new pool connection.
+
+MODIFIED_FILE: C:\xampp\htdocs\solti\backend\src\rbac.ts
+DIFF_FILE: C:\xampp\htdocs\solti\docs\SALES_CHANGES.diff
+VERIFICATION.txt: C:\xampp\htdocs\solti\docs\SALES_VERIFICATION.txt
+ROLLBACK.sh: C:\xampp\htdocs\solti\docs\artifacts\sales\ROLLBACK.sh
+Baseline copy: docs/artifacts/sales/baseline/rbac.ts
+Original SHA256: 0C07BF747D24296862E18CCCC653390DE99DE393F0FFCD9288FBCF95837D0687
+Modified SHA256: 816846ED2A4CC35618F9BE998E0A34C384543489251753A44F5C611AC3A61EAD
+
+BASELINE
+Command: node --disable-warning=ExperimentalWarning --experimental-strip-types docs/artifacts/sales/probe.mjs docs/artifacts/sales/baseline/rbac.ts
+Input: routePermissions keys POST /api/v1/sales and POST /api/v1/sales/reopen
+Literal output: {"sales_enabled":false,"reopen_enabled":false}
+Exit: 0
+
+MODIFIED
+Command: node --disable-warning=ExperimentalWarning --experimental-strip-types docs/artifacts/sales/probe.mjs backend/src/rbac.ts
+Input: same two keys
+Literal output: {"sales_enabled":true,"reopen_enabled":true}
+Exit: 0
+
+DIFF
+Command: git diff --no-index -- docs/artifacts/sales/baseline/rbac.ts backend/src/rbac.ts
+Output: docs/SALES_CHANGES.diff. Exit: 1 (files differ).
+
+ROLLBACK ON ANOTHER COPY
+Preparation: copied modified backend/src/rbac.ts to docs/artifacts/sales/rollback-test/rbac.ts.
+Command (Git Bash): chmod +x docs/artifacts/sales/ROLLBACK.sh && test -x docs/artifacts/sales/ROLLBACK.sh && ./docs/artifacts/sales/ROLLBACK.sh docs/artifacts/sales/rollback-test/rbac.ts
+Input: docs/artifacts/sales/rollback-test/rbac.ts
+Literal output: RESTORED baseline route map fixture; active sales unchanged.
+Exit: 0
+Command: node --disable-warning=ExperimentalWarning --experimental-strip-types docs/artifacts/sales/probe.mjs docs/artifacts/sales/rollback-test/rbac.ts
+Input: restored copy and same two keys
+Literal output: {"sales_enabled":false,"reopen_enabled":false}
+Exit: 0
+Restored SHA256: 0C07BF747D24296862E18CCCC653390DE99DE393F0FFCD9288FBCF95837D0687
+Restored behavior/status: test copy returns to baseline route map; active file remains changed with both routes present. This is a single-file source fixture rollback, not a database downgrade/full-release rollback.
+
+FUNCTIONAL VERIFICATION
+npm.cmd run check: backend/frontend tsc --noEmit, exit0.
+npm.cmd test: exit0; literal summary tests35, pass35, fail0.
+Literal result: RESULT 17 sales checks passed; isolated fixture DB only.
+Existing coverage: 27 operations checks, 18 RBAC checks, 12 foundation API checks, decimal costing/format/FEFO/RBAC unit tests.
+Raw test output reopened: docs/artifacts/sales/test-output.txt.
+Sales checks include: role redaction; direct sale2; raw material not deducted again; immutable lot COGS; idempotency; unique reference; duplicate/zero input; total5 after2 posts3; closure/reopen audit; stale preview; additional-only recap; negative conflicts; zero-delta closure; rollback after second product shortage; concurrent final stock/scope/recaps; expired lots; FEFO; per-order price semantics; journal reconciliation; UTC session/created_at consistency.
+npm.cmd run build: exit0; main JS257.89kB, gzip81.94kB, sales route lazy loaded.
+Raw build output reopened: docs/artifacts/sales/build-output.txt.
+
+BROWSER VERIFICATION
+node scripts/sales-browser-test.mjs: exit0.
+Literal: PASS SALES browser: transaksi 2 pcs; stok produk dan HPP terjual benar; ringkasan cetak terlihat.
+Literal: PASS SALES browser: rekap total5 setelah transaksi2 hanya menambah3; hari ditutup.
+Literal: RESULT sales browser passed; 0 page errors; 5 pcs terjual, saldo 5 pcs; cashier without HPP; primary DB untouched.
+Raw browser output: docs/artifacts/sales/browser-output.txt.
+Desktop and 360px mobile reviewed: docs/browser-sales-desktop.png, docs/browser-sales-mobile.png.
+Print media: detail reference remains visible.
+node scripts/operations-browser-test.mjs: exit0.
+Literal: RESULT operations browser passed; 0 page errors; saldo 1905 gram, produk jadi 8 pcs; primary DB untouched.
+node scripts/browser-test.mjs: exit0.
+Literal: RESULT browser checks passed; 0 page errors; data usaha utama tidak disentuh.
+node scripts/rbac-browser-test.mjs: exit0.
+Literal: RESULT RBAC browser passed; 0 page errors; primary database unchanged.
+
+BUG PREVENTION / FINDINGS
+Visual inspection initially showed created_at one day ahead while business_date was correct. SQL server session used SYSTEM (WIB), while UI parsed DATETIME as UTC. Driver timezone alone did not configure SQL CURRENT_TIMESTAMP. New pool connections now set SQL session timezone UTC, and regression asserts DB age against UTC_TIMESTAMP and session_zone '+00:00'. Rebuilt browser screenshot shows correct same-day activity. No historical timestamps were rewritten.
+Recipe selling_price is per order, not necessarily per pcs. Product API now returns order_qty; catalog labels show reference price per actual order contents. Integer order qty seeds matching quantity/total; manual quantity changes require actual net total input.
+
+LOCAL STATE
+npm.cmd run db:migrate: exit0; APPLIED 006_sales.sql; no sample business data inserted.
+GET http://127.0.0.1:4311/api/v1/health: HTTP200, {"status":"ok","application":"SOLTI MANAGEMENT SYSTEM","phase":"foundation"}
+GET http://127.0.0.1:5173/: HTTP200.
+Observed primary DB result: {"session_zone":"+00:00","users":1,"items":0,"recipes":0,"sales":0,"scopes":0}
+Local development session remains active. Tests used isolated temporary databases.
+
+BOUNDARIES
+Ready-stock / Toko channel only. Recap protects against duplicates within entered scope and rejects stale/negative differences; it does not independently discover whether the same real-world event was entered under two different fresh references. User must distinguish new transactions from recap additions.
+No claim that customer orders, made-to-order ingredients, returns/reversal, fee/tax, separate supplier invoices, backups or VPS deployment are complete.
+Usage and boundaries: docs/SALES.md. Tests prove observed cases, not an unconditional absence of all bugs.

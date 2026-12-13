@@ -1,0 +1,31 @@
+.print-document-header{display:none}
+@media print{
+ @page solti-report{size:A4 landscape;margin:14mm}
+ @page solti-sale{size:A4 portrait;margin:14mm}
+ .report-document{page:solti-report}.sale-document{page:solti-sale}
+ .print-document-header{display:block!important;margin-bottom:8mm;padding-bottom:5mm;border-bottom:1px solid #777;color:#222}
+ .print-identity{display:flex;align-items:center;gap:4mm}.print-identity img{border-radius:50%;flex-shrink:0}.print-identity strong{font-size:10pt;letter-spacing:.04em}.print-identity h1{font-size:18pt;margin:2mm 0 0;line-height:1.25}
+ .print-document-header dl{margin:4mm 0 0;font-size:9pt;line-height:1.6}.print-document-header dl>div{display:flex;gap:3mm}.print-document-header dt{width:28mm;flex-shrink:0;color:#555}.print-document-header dd{margin:0;overflow-wrap:anywhere}
+ .report-document>.page-heading,.report-document>.tabs,.report-document>.table-toolbar,.report-document>.error,.report-document .section-head .button,.report-document .section-head>div,.sale-document .form-actions,[data-sonner-toaster]{display:none!important}
+ .report-document .panel,.sale-document{border:0!important;box-shadow:none!important;border-radius:0!important;background:#fff!important;padding:0!important;color:#222!important}
+ .report-document .table-scroll,.sale-document .table-scroll{overflow:visible!important;max-height:none!important;border:0}
+ .report-document table,.sale-document table{width:100%!important;min-width:0!important;table-layout:auto;border-collapse:collapse}
+ .report-document thead,.sale-document thead{display:table-header-group}.report-document tfoot,.sale-document tfoot{display:table-footer-group}
+ .report-document tr,.sale-document tr{break-inside:avoid;page-break-inside:avoid}
+ .report-document td,.report-document th,.sale-document td,.sale-document th{font-size:9pt!important;line-height:1.45;padding:2.5mm!important;white-space:normal!important;overflow-wrap:anywhere;border-bottom:1px solid #bbb;color:#222!important}
+ .report-document th,.sale-document th{background:#eee!important;text-align:left}.report-document .numeric,.sale-document td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+ .report-document .section-head{display:none!important}.sale-document .operation-summary{break-inside:avoid}.sale-document .page-footnote{display:block!important;font-size:8pt;line-height:1.5}
+ body:has(.report-document),body:has(.sale-document){background:#fff!important}
+}
+@media print{.modal:has(.sale-document){page:solti-sale}.modal:has(.sale-document)>.modal-head{display:none!important}}
+@media print{
+ @page{size:A4 portrait;margin:14mm}
+ html,body,#root,.app-shell,.workspace,main{height:auto!important;min-height:0!important;max-height:none!important;background:#fff!important}
+ .app-shell{padding-top:0!important}.workspace{display:block!important}main{flex:none!important;padding:0!important;margin:0!important;width:100%!important;max-width:none!important}
+ body:has(.report-document),body:has(.report-document) .workspace,body:has(.report-document) main{page:solti-report}
+ .report-document td,.sale-document td{background:#fff!important}
+}
+@media print{
+ .sale-document .operation-summary{border:1px solid #bbb!important;border-radius:0!important;background:#fff!important}
+ .sale-document .operation-summary>div{padding:4mm!important;background:#fff!important}.sale-document .operation-summary b{font-size:12pt!important;color:#222!important}
+}

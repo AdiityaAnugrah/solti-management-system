@@ -1,0 +1,13 @@
+import {useEffect} from 'react';
+import {toast} from 'sonner';
+export function InteractionSupport(){useEffect(()=>{
+ const viewport=window.visualViewport;
+ const size=()=>{document.documentElement.style.setProperty('--visual-height',(viewport?.height||innerHeight)+'px');document.documentElement.style.setProperty('--visual-top',(viewport?.offsetTop||0)+'px');};size();viewport?.addEventListener('resize',size);viewport?.addEventListener('scroll',size);window.addEventListener('resize',size);
+ const watched=new Map<HTMLElement,ResizeObserver>();let frame=0;const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;scan();});};
+ const scan=()=>{for(const [el,observer]of watched)if(!el.isConnected){observer.disconnect();watched.delete(el);}for(const el of document.querySelectorAll<HTMLElement>('.table-scroll')){const update=()=>{const overflow=el.scrollWidth>el.clientWidth+2;el.dataset.overflow=String(overflow);el.tabIndex=overflow?0:-1;};update();if(!watched.has(el)){el.setAttribute('role','region');el.setAttribute('aria-label','Tabel data. Geser ke samping untuk kolom lainnya.');const observer=new ResizeObserver(schedule);observer.observe(el);const table=el.querySelector('table');if(table)observer.observe(table);watched.set(el,observer);}}};
+ const mutations=new MutationObserver(schedule);mutations.observe(document.body,{childList:true,subtree:true});scan();
+ let showing=false;const invalid=(event:Event)=>{const field=event.target;if(!(field instanceof HTMLInputElement||field instanceof HTMLSelectElement||field instanceof HTMLTextAreaElement))return;event.preventDefault();field.setAttribute('aria-invalid','true');if(showing)return;showing=true;const label=field.labels?.[0]?.textContent||'Isian formulir';let message=field.validity.customError?field.validationMessage:field.validity.valueMissing?'Kolom ini wajib diisi.':field.validity.rangeUnderflow?'Nilai minimal '+field.getAttribute('min')+'.':field.validity.rangeOverflow?'Nilai maksimal '+field.getAttribute('max')+'.':'Periksa format dan nilai kolom ini.';toast.error(label,{description:message});requestAnimationFrame(()=>{field.focus();showing=false;});};
+ const input=(event:Event)=>{if(event.target instanceof HTMLElement)event.target.removeAttribute('aria-invalid');};
+ document.addEventListener('invalid',invalid,true);document.addEventListener('input',input,true);
+ return()=>{viewport?.removeEventListener('resize',size);viewport?.removeEventListener('scroll',size);window.removeEventListener('resize',size);mutations.disconnect();cancelAnimationFrame(frame);for(const observer of watched.values())observer.disconnect();document.removeEventListener('invalid',invalid,true);document.removeEventListener('input',input,true);};
+ },[]);return null;}

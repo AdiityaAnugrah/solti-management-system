@@ -1,0 +1,73 @@
+SOLTI — pengadaan, stok, produksi: bukti verifikasi lokal
+Workspace: C:\xampp\htdocs\solti
+
+Changed field: routePermissions pada backend/src/rbac.ts.
+POST /api/v1/purchases/:id/receipts => purchases.receive
+POST /api/v1/production/:id/complete => production.write
+Tambahan lain: supplier/PO/payment/inventory/start/cancel routes; migration 004/005; reservation, FEFO, actual production; UI dan tes.
+
+MODIFIED_FILE: C:\xampp\htdocs\solti\backend\src\rbac.ts
+DIFF_FILE: C:\xampp\htdocs\solti\docs\OPERATIONS_CHANGES.diff
+VERIFICATION.txt: C:\xampp\htdocs\solti\docs\OPERATIONS_VERIFICATION.txt
+ROLLBACK.sh: C:\xampp\htdocs\solti\docs\artifacts\operations\ROLLBACK.sh
+Original copy: docs/artifacts/operations/baseline/rbac.ts
+Original SHA256: AE80E05C694A5E5CF22C55186E45BDC8B3668C5072CF35D4D1EFBE939DC9A094
+Modified SHA256: 0C07BF747D24296862E18CCCC653390DE99DE393F0FFCD9288FBCF95837D0687
+
+BASELINE
+Command: node --disable-warning=ExperimentalWarning --experimental-strip-types docs/artifacts/operations/probe.mjs docs/artifacts/operations/baseline/rbac.ts
+Input: routePermissions keys POST /api/v1/purchases/:id/receipts and POST /api/v1/production/:id/complete
+Literal stdout: {"receipt_enabled":false,"production_enabled":false}
+Exit: 0
+
+MODIFIED
+Command: node --disable-warning=ExperimentalWarning --experimental-strip-types docs/artifacts/operations/probe.mjs backend/src/rbac.ts
+Input: same two routePermissions keys
+Literal stdout: {"receipt_enabled":true,"production_enabled":true}
+Exit: 0
+
+DIFF
+Command: git diff --no-index -- docs/artifacts/operations/baseline/rbac.ts backend/src/rbac.ts
+Output captured in docs/OPERATIONS_CHANGES.diff. Exit: 1 (files differ).
+
+ROLLBACK (another copy, not active source)
+Preparation: copied modified backend/src/rbac.ts to docs/artifacts/operations/rollback-test/rbac.ts.
+Command (Git Bash): chmod +x docs/artifacts/operations/ROLLBACK.sh && test -x docs/artifacts/operations/ROLLBACK.sh && ./docs/artifacts/operations/ROLLBACK.sh docs/artifacts/operations/rollback-test/rbac.ts
+Input: docs/artifacts/operations/rollback-test/rbac.ts
+Literal stdout: RESTORED baseline route map fixture; active operations unchanged.
+Exit: 0
+Command: node --disable-warning=ExperimentalWarning --experimental-strip-types docs/artifacts/operations/probe.mjs docs/artifacts/operations/rollback-test/rbac.ts
+Input: restored fixture and same two keys
+Literal stdout: {"receipt_enabled":false,"production_enabled":false}
+Exit: 0
+Restored SHA256: AE80E05C694A5E5CF22C55186E45BDC8B3668C5072CF35D4D1EFBE939DC9A094
+Restored behavior/status: fixture route keys absent again; active source remains changed with both keys present. This is a source-file fixture rollback, not a database downgrade/full release rollback.
+Initial sandbox Git Bash attempt failed signal pipe Win32 error 5; approved rerun above succeeded.
+
+FINAL REGRESSION
+npm.cmd run check — backend/frontend tsc --noEmit; exit 0.
+npm.cmd test — literal summary: tests 34; pass 34; fail 0; exit 0.
+Integration literal: RESULT 27 operations checks passed; isolated fixture DB only.
+Integration literal: RESULT 18 RBAC checks passed; fixture database isolated.
+API fixture also passed 12 sequential checks.
+Coverage: concurrent last-line receipts, payments and material consumption; simultaneous reservations; cancellation release; actual quantity below/above reservation; rollback on shortage; expired/quarantined stock; stale count rejection; role redaction; duplicate references; repeat idempotency keys; immutable recipe snapshots.
+Detected and corrected during work: malformed DELETE reservation query caused cancellation 500; final cancellation/integration/browser checks pass. Reservation reads use locking current reads after production lock.
+npm.cmd run build — backend tsc, frontend Vite; exit 0. Main JS 257.63kB, gzip81.86kB; routes lazy loaded.
+node scripts/operations-browser-test.mjs — exit 0.
+Literal: RESULT operations browser passed; 0 page errors; saldo 1905 gram, produk jadi 8 pcs; primary DB untouched.
+Browser flow: supplier → PO → partial receipts → partial payment Rp4.000/balance Rp6.000 → start/reserve → actual production good8/bad2/material90g/HPP Rp112,5 → waste5g approval. Mobile360 no page overflow; sidebar transition waited before screenshot.
+node scripts/browser-test.mjs — exit 0.
+Literal: RESULT browser checks passed; 0 page errors; data usaha utama tidak disentuh.
+node scripts/rbac-browser-test.mjs — exit 0.
+Literal: RESULT RBAC browser passed; 0 page errors; primary database unchanged.
+Screenshot visual review: docs/browser-production-operations.png; docs/browser-operations-mobile.png.
+
+LOCAL STATE
+npm.cmd run db:migrate — migration004 and005 applied; exit0. No sample business inserts.
+GET http://127.0.0.1:4311/api/v1/health => HTTP200, {"status":"ok","application":"SOLTI MANAGEMENT SYSTEM","phase":"foundation"}
+GET http://127.0.0.1:5173/ => HTTP200.
+Primary database count result: {"users":1,"items":0,"recipes":0,"suppliers":0,"purchases":0,"production":0}
+Developer account retained; tests use separate temporary databases.
+
+Open work and operational boundaries: docs/OPERATIONS.md and docs/STATUS-IMPLEMENTASI.md.
+Tests document observed cases, not a guarantee against all future defects. Sales/orders/returns/reversals, supplier invoice entity/advance payments, VPS deployment and full backup restore are not claimed complete.

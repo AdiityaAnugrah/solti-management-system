@@ -1,0 +1,98 @@
+SOLTI — Master Kategori dan penguatan gerbang mutu
+Workspace: C:\xampp\htdocs\solti
+Changed fields: itemSchema.category_id and resolveCategory for canonical ID assignment; categoryFilter includes descendants on items/recipes; keyed forwards explicit transaction isolation for sales.
+Additional implementation: 008_categories.sql, category-routes.ts, domain/categories.ts, frontend/categories.tsx, Items/Recipes/Settings selectors and filters, Reports CSV filter, npm verify, scoped sales isolation and DB conflict mapping.
+
+MODIFIED_FILE: C:\xampp\htdocs\solti\backend\src\routes.ts
+DIFF_FILE: C:\xampp\htdocs\solti\docs\CATEGORIES_CHANGES.diff
+VERIFICATION.txt: C:\xampp\htdocs\solti\docs\CATEGORIES_VERIFICATION.txt
+ROLLBACK.sh: C:\xampp\htdocs\solti\docs\artifacts\categories\ROLLBACK.sh
+Original copy: docs/artifacts/categories/baseline/routes.ts
+Original SHA256: 3F1747E1795FA0C06051C74594552CAFA4C1AF075FB5515FA953A53F3D48E013
+Modified SHA256: D2EAE2CEEAF0016A5C8E7E0CEC2C677D2661FC8229729BB3C9184ABF135F6AF5
+
+BASELINE
+Command: node docs/artifacts/categories/probe.mjs docs/artifacts/categories/baseline/routes.ts
+Input: original routes.ts; probes category_id schema and descendant filter branches.
+Literal output: {"category_ids":false,"hierarchical_filter":false}
+Exit: 0
+
+MODIFIED
+Command: node docs/artifacts/categories/probe.mjs backend/src/routes.ts
+Input: active routes.ts; same branch probes.
+Literal output: {"category_ids":true,"hierarchical_filter":true}
+Exit: 0
+
+DIFF
+Command: git diff --no-index -- docs/artifacts/categories/baseline/routes.ts backend/src/routes.ts
+Output: docs/CATEGORIES_CHANGES.diff. Exit1 = files differ.
+
+ROLLBACK ON ANOTHER COPY
+Preparation: copied modified routes.ts to docs/artifacts/categories/rollback-test/routes.ts.
+Command (Git Bash): chmod +x docs/artifacts/categories/ROLLBACK.sh && test -x docs/artifacts/categories/ROLLBACK.sh && ./docs/artifacts/categories/ROLLBACK.sh docs/artifacts/categories/rollback-test/routes.ts
+Input: docs/artifacts/categories/rollback-test/routes.ts
+Literal output: RESTORED baseline category fixture; active categories unchanged.
+Exit: 0
+Command: node docs/artifacts/categories/probe.mjs docs/artifacts/categories/rollback-test/routes.ts
+Input: restored copy, same branch probes.
+Literal output: {"category_ids":false,"hierarchical_filter":false}
+Exit: 0
+Restored SHA256: 3F1747E1795FA0C06051C74594552CAFA4C1AF075FB5515FA953A53F3D48E013
+Restored behavior/status: test copy returns to original schema/filter behavior. Active source remains changed with both branches enabled. No database downgrade or full release rollback is claimed.
+
+DATABASE
+npm.cmd run db:migrate: exit0; APPLIED008_categories.sql in solti_management.
+Same command with DB_NAME=solti_demo_reference_v1: exit0; APPLIED008_categories.sql.
+Observed primary: {"categories":18,"items":0,"recipes":0,"unlinked_items":0,"unlinked_recipes":0}
+Observed demo: {"categories":23,"items":159,"recipes":1,"unlinked_items":0,"unlinked_recipes":0}
+Migration maps old categories, adds FK and nonnull IDs; existing prices, quantities and recipe_versions are not rewritten.
+
+FINAL CORE GATE
+Command: npm.cmd run verify
+Input: npm run check && npm test && npm run build.
+Exit: 0.
+Literal test summary: tests51; pass51; fail0.
+Literal category integration: RESULT 13 category checks passed; isolated fixture DB only.
+Six category pure tests plus integration13 checks cover normalization/Unicode, hierarchy/depth/descendants, inactive parents, scopes, duplicate names/idempotency, ID canonicalization, cross-kind rejection, optimistic versions, historical snapshot integrity, archive constraints, concurrent duplicates/reparent cycles, subtree depth, current-read usage after waiting, rollback and scoped isolation RC vs default RR.
+Existing operations27/RBAC18/sales17/units8 integration checks and all unit tests also passed in this gate.
+Build main JS257.92kB/gzip81.96kB; category shared chunk remains lazy loaded.
+Raw final gate: docs/artifacts/categories/verify-output.txt (reopened). Earlier test/build logs retained in the same directory.
+
+OBSERVED FAILURE AND ROOT-CAUSE FIX
+A full verify initially returned sales cross-date race statuses [200,500], expected [200,409]. SHOW ENGINE INNODB STATUS confirmed a next-key/gap-lock deadlock between sales scope_id and sale_lines inserts: locking summary reads under RR touched gaps shared by different dates.
+Trace retained: docs/artifacts/categories/deadlock-trace.txt.
+Posting and preview now use READ COMMITTED for that transaction only; per-scope mutex remains and product/lot row locks still prevent oversell. Summary reads need no extra range locks because scope mutation is serialized. Report readers retain default REPEATABLE READ snapshots. No global automatic retry added to mutable callbacks.
+DB deadlock/lock-timeout errors map to409 after full transaction rollback instead of500; tests additionally require the losing cross-date sale to fail with stock-insufficient message, NOT CONCURRENT_TRANSACTION, so this mapping does not mask the regression.
+Command: .\node_modules\.bin\tsx.cmd --test backend/test/sales-integration.test.ts
+Input: isolated sales fixture; two concurrent different-date sales of the final stock.
+Repeated5 times: exit0 each; literal result each: RESULT 17 sales checks passed; isolated fixture DB only.
+Evidence: race-repeat-1.txt through race-repeat-5.txt; all reopened.
+A test initially expected staff catalog GET403; actual settings.read is intentionally granted to staff. Expectation corrected to200 readonly; mutation still403. This was a test assumption, not an authorization bypass.
+
+BROWSER REGRESSION — final rebuilt backend
+Each command below exit0; combined raw output: docs/artifacts/categories/browser-regression.txt.
+node scripts/categories-browser-test.mjs
+Literal: RESULT categories browser passed; 0 page errors; hierarchy, selectors, filters, archive, staff readonly, mobile360; primary DB untouched.
+Also verifies HPP report and downloaded CSV follow category filter.
+node scripts/verify-reference-demo.mjs
+Literal: RESULT reference demo passed; 0 page errors; desktop/mobile; recipe14 lines; production178, sold5, remaining173; primary items/recipes/sales all0.
+Demo Master Kategori shows Bakery / Breads, existing recipe linked, source item prices and stock journals reconcile.
+node scripts/units-browser-test.mjs
+Literal: RESULT browser checks passed; 0 page errors; data usaha utama tidak disentuh.
+node scripts/operations-browser-test.mjs
+Literal: RESULT operations browser passed; 0 page errors; saldo 1905 gram, produk jadi 8 pcs; primary DB untouched.
+node scripts/sales-browser-test.mjs
+Literal: RESULT sales browser passed; 0 page errors; 5 pcs terjual, saldo 5 pcs; cashier without HPP; primary DB untouched.
+node scripts/rbac-browser-test.mjs
+Literal: RESULT RBAC browser passed; 0 page errors; primary database unchanged.
+Screenshots visually reviewed: docs/demo-reference-categories.png, docs/categories-mobile.png.
+
+LOCAL STATUS
+http://127.0.0.1:5173/ HTTP200 — primary local, no business fixtures inserted.
+http://127.0.0.1:5178/ HTTP200 — reference demo, backend4316 rebuilt/restarted after fix.
+Both local processes remain active. No VPS/domain/deployment changes performed.
+
+USAGE / RELEASE BOUNDARIES
+Pengaturan -> Master kategori. Guide: docs/CATEGORIES.md.
+Release criteria and unfinished mandatory features: docs/PROFESSIONAL-RELEASE-GATE.md.
+This phase strengthens local software quality; it does not declare the entire roadmap/VPS production-ready. Customer orders, supplier invoice entity, returns/reversals, backup/restore, realistic load tests, deployment and UAT remain gates. CSV HPP filter is limited to the screen's100 rows, not an unlimited export. Legacy name-only writes can auto-register categories only with settings.write and audit; new UI uses IDs.

@@ -1,0 +1,38 @@
+# Install as a PRIVATE vhost config; map HTTPS listener to solti.my.id.
+# TLS certificates, listener mapping and HTTP->HTTPS redirects are server-specific.
+docRoot /opt/solti/current/main/public
+vhDomain solti.my.id
+enableGzip 1
+index {
+ useServer 0
+ indexFiles index.html
+ autoIndex 0
+}
+extprocessor solti_main_api {
+ type proxy
+ address 127.0.0.1:4311
+ maxConns 10
+ initTimeout 30
+ retryTimeout 0
+ respBuffer 0
+}
+context /api/ {
+ type proxy
+ handler solti_main_api
+ addDefaultCharset off
+}
+context / {
+ type static
+ location /opt/solti/current/main/public/
+ allowBrowse 1
+ addDefaultCharset off
+ # Paste the generated main/security-headers.ols.txt extraHeaders block here.
+}
+rewrite {
+ enable 1
+ autoLoadHtaccess 0
+ rules <<<END_rules
+RewriteRule (^|/)\.[^/]* - [F,L]
+RewriteRule \.(?:sql|gz|env|log|map|bak|key|pem)$ - [F,L,NC]
+ END_rules
+}

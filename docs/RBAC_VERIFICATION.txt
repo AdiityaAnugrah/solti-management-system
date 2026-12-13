@@ -1,0 +1,106 @@
+SOLTI MANAGEMENT SYSTEM — VERIFIKASI RBAC
+Tanggal: 2026-12-12
+CWD: C:\xampp\htdocs\solti
+
+Changed branch/field:
+  privileged(user): daftar role owner/admin diganti pemeriksaan permission costing.read.
+  User.role, User.role_level, User.permissions; username dan email opsional.
+  Guard API default-deny, hierarki, validasi subset pemberian izin dan revokasi sesi.
+
+MODIFIED_FILE: C:\xampp\htdocs\solti\backend\src\auth.ts
+DIFF_FILE: C:\xampp\htdocs\solti\docs\RBAC_CHANGES.diff
+VERIFICATION: C:\xampp\htdocs\solti\docs\RBAC_VERIFICATION.txt
+ROLLBACK: C:\xampp\htdocs\solti\docs\artifacts\rbac\ROLLBACK.sh
+
+Baseline auth.ts SHA256:
+A11D82C610D32C06936EB3C4D139BC673AF04E924C17F9A886D5783B871F0AD3
+Preserved at docs/artifacts/rbac/baseline/auth.ts (with original db.ts/config.ts).
+Modified auth.ts SHA256:
+E7ADB5CCD1ECAA5A294DD59AE9EF25EB440537B06DEA902AF06D8834C25DFCD5
+
+BASELINE
+Command: node --import tsx docs/artifacts/rbac/probe.mjs docs/artifacts/rbac/baseline/auth.ts
+Input: {id:1,name:'Fixture',email:null,role:'dev',role_level:100,permissions:['*']}
+Literal stdout: {"role":"dev","cost_access":false}
+Exit status: 0
+
+MODIFIED
+Command: node --import tsx docs/artifacts/rbac/probe.mjs backend/src/auth.ts
+Input: same dummy principal; no credential or database mutation.
+Literal stdout: {"role":"dev","cost_access":true}
+Exit status: 0
+
+ROLLBACK — test copy only
+Preparation: copy current auth.ts, db.ts, config.ts, rbac.ts to docs/artifacts/rbac/rollback-test/.
+Command: & 'C:\Program Files\Git\bin\bash.exe' docs/artifacts/rbac/ROLLBACK.sh docs/artifacts/rbac/rollback-test/auth.ts
+Input: only resolved copy in docs/artifacts/rbac/rollback-test/.
+Literal stdout: RESTORED baseline auth fixture; active RBAC unchanged.
+Exit status: 0
+Executable check: bash -c 'test -x docs/artifacts/rbac/ROLLBACK.sh' passed, exit 0.
+Restored behavior command: node --import tsx docs/artifacts/rbac/probe.mjs docs/artifacts/rbac/rollback-test/auth.ts
+Literal stdout: {"role":"dev","cost_access":false}
+Exit status: 0
+Restored SHA256 equals baseline original. Active auth.ts remains modified.
+Active behavior recheck: {"role":"dev","cost_access":true}; exit 0.
+Rollback only restores a diagnostic source fixture, not the active application or DB schema.
+
+MIGRATION
+Command: npm run db:migrate
+Applied: 002_rbac.sql, 003_rbac_integrity.sql; 001 preserved with original checksum.
+Result: app_roles, app_permissions, app_role_permissions, username, FK role, rank constraint.
+Exit status: 0
+Local primary DB: 10 built-in roles, 34 permission definitions.
+
+ACCOUNT PROVISIONING AND LOGIN
+Command: JSON supplied through stdin | node scripts/provision-dev.mjs
+Input: requested Developer identity and password, not retained in source or this report.
+Literal stdout: {"username":"aditya","role":"dev","status":"created"}
+Exit status: 0
+Username login through local API was verified with the supplied password.
+Literal summarized result: LOGIN_OK username=aditya role=dev level=100
+Role endpoint summarized result: ROLES_OK count=10
+Logout summarized result: LOGOUT_OK
+Exit status: 0
+The API response tokens/cookies and password are not included in reports.
+Primary data at check: users=1 (Developer aditya), items=0, recipes=0.
+
+TESTS
+Command: npm run check
+Result: TypeScript backend/frontend passed. Exit 0.
+Command: npm run build
+Result: backend tsc + frontend TypeScript/Vite passed. Exit 0.
+Command: npm test
+Literal summary: tests 25; pass 25; fail 0; cancelled 0; skipped 0; todo 0.
+Includes domain/format regression, API flow, 6 RBAC unit tests and one DB integration
+test containing 18 sequential RBAC checks. Exit 0.
+Literal RBAC integration stdout: RESULT 18 RBAC checks passed; fixture database isolated.
+Checks cover bootstrap/no overwrite, hashing, 10 roles, custom roles, field redaction,
+unknown permission, dependency, custom rank cap, self/peer/superior protection,
+grant-subset restrictions, no automatic permission inheritance from rank, session revoke,
+disable/reset password, protected role, role still used, and audit without password.
+
+Command: node scripts/browser-test.mjs
+Literal final stdout: RESULT browser checks passed; 0 page errors; data usaha utama tidak disentuh.
+Exit status: 0.
+Command: node scripts/rbac-browser-test.mjs
+Literal final stdout: RESULT RBAC browser passed; 0 page errors; primary database unchanged.
+Exit status: 0.
+Browser checks: username login, Developer level display, create Owner account,
+custom role rank 35 + permissions, assign role to user, conditional navigation/buttons,
+direct unauthorized API request returns 403. Fixture databases removed after tests.
+
+LOCAL
+Frontend: http://127.0.0.1:5173/
+Backend: http://127.0.0.1:4311/api/v1/health
+User management: Pengaturan > Tim & akses > Akun pengguna
+Role management: Pengaturan > Tim & akses > Role & matriks izin
+Existing local process remains running; no VPS or DNS changes.
+
+SCREENSHOTS
+C:\xampp\htdocs\solti\docs\browser-rbac-hierarchy.png
+C:\xampp\htdocs\solti\docs\browser-rbac-permissions.png
+Screenshots show only dummy browser fixtures, not the supplied password.
+
+Limits: this verifies the implemented foundation/access controls, not a comprehensive
+security audit or future business modules. Izin marked Tahap berikutnya are reserved
+for modules not yet active. MFA and self-service email password reset are not implemented.

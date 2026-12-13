@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {aggregateMaterials,allocateFEFO,weightedAverage,quantity,cost12} from '../src/domain/inventory.js';
+test('pemakaian bahan berulang diagregasi dan diskala dengan tepat',()=>{assert.deepEqual(aggregateMaterials([{item_id:2,quantity:'300'},{item_id:1,quantity:'10'},{item_id:2,quantity:'810'},{item_id:3,quantity:'0'}],'0.5'),[{item_id:1,quantity:'5.000000'},{item_id:2,quantity:'555.000000'}]);});
+test('rata-rata bergerak menggunakan nilai lama dan penerimaan nyata',()=>{assert.equal(weightedAverage('1000','10','1000','20000'),'15.000000000000');assert.equal(weightedAverage('0','0','1000','12500'),'12.500000000000');});
+test('FEFO mengutamakan kedaluwarsa terdekat, tanpa tanggal terakhir',()=>{assert.deepEqual(allocateFEFO([{id:1,quantity:'100',blocked_qty:'0',expires_on:null},{id:3,quantity:'30',blocked_qty:'0',expires_on:'2030-01-20'},{id:2,quantity:'50',blocked_qty:'0',expires_on:'2030-01-10'}],'90','2030-01-01'),[{lot_id:2,quantity:'50.000000'},{lot_id:3,quantity:'30.000000'},{lot_id:1,quantity:'10.000000'}]);});
+test('FEFO mengecualikan lot kedaluwarsa dan kuantitas karantina',()=>{assert.deepEqual(allocateFEFO([{id:1,quantity:'100',blocked_qty:'0',expires_on:'2029-12-31'},{id:2,quantity:'100',blocked_qty:'40',expires_on:'2030-01-01'}],'60','2030-01-01'),[{lot_id:2,quantity:'60.000000'}]);});
+test('stok kurang ditolak, termasuk jumlah kecil desimal',()=>{assert.throws(()=>allocateFEFO([{id:1,quantity:'0.3',blocked_qty:'0.1',expires_on:null}],'0.200001'));assert.deepEqual(allocateFEFO([{id:1,quantity:'0.3',blocked_qty:'0.1',expires_on:null}],'0.2'),[{lot_id:1,quantity:'0.200000'}]);});
+test('pemakaian nol tidak mengambil lot; pemakaian negatif ditolak',()=>{assert.deepEqual(allocateFEFO([],'0'),[]);assert.throws(()=>allocateFEFO([],'-1'));});
+test('presisi dan batas kolom dijaga sebelum menulis ke DB',()=>{assert.equal(quantity('0.000001'),'0.000001');assert.throws(()=>quantity('0.0000001'));assert.throws(()=>quantity('100000000000000'));assert.throws(()=>cost12('10000000000000000'));});
+
+test('FEFO mengecualikan reservasi produksi lain',()=>{assert.deepEqual(allocateFEFO([{id:1,quantity:'100',blocked_qty:'10',reserved_qty:'60',expires_on:null}],'30'),[{lot_id:1,quantity:'30.000000'}]);assert.throws(()=>allocateFEFO([{id:1,quantity:'100',blocked_qty:'10',reserved_qty:'60',expires_on:null}],'31'));});

@@ -1,0 +1,11 @@
+[Unit]
+Description=Reset isolated SOLTI interactive demo
+[Service]
+Type=oneshot
+User=root
+RuntimeDirectory=solti-demo-reset
+RuntimeDirectoryMode=0700
+ExecStart=/bin/bash /opt/solti/current/private/deployment/scripts/reset-demo.sh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true

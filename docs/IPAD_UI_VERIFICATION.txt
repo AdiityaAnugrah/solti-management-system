@@ -1,0 +1,114 @@
+SOLTI IPAD UI VERIFICATION — 2026-12-12
+Changed fields: Modal uses Radix Dialog.Content; useFormAction inFlight.current guards same-tick duplicate submission.
+No business database migration. Rollback is a component-only demonstration on a separate verification copy, not a whole-feature deployment rollback.
+MODIFIED_FILE=C:\xampp\htdocs\solti\frontend\src\components.tsx
+DIFF_FILE=C:\xampp\htdocs\solti\docs\IPAD_UI_CHANGES.diff
+VERIFICATION=C:\xampp\htdocs\solti\docs\IPAD_UI_VERIFICATION.txt
+ROLLBACK=C:\xampp\htdocs\solti\docs\artifacts\ipad-ui\ROLLBACK.sh
+
+BASELINE
+COMMAND: node docs/artifacts/ipad-ui/probe.mjs docs/artifacts/ipad-ui/baseline/components.tsx
+INPUT: preserved original component
+STDOUT: {"radix_modal":false,"double_submit_guard":false,"sha256":"DCE1657EF34470263FC172EAC6E40CE3E7DE247520D01F8EABC9B91482A1D836"}
+STDERR:
+EXIT: 0
+
+MODIFIED
+COMMAND: node docs/artifacts/ipad-ui/probe.mjs frontend/src/components.tsx
+INPUT: active changed component
+STDOUT: {"radix_modal":true,"double_submit_guard":true,"sha256":"7EE0FE8451D129555703DCB7367E410FCD2AB83D2DB7D76D6969972F1468FDC3"}
+STDERR:
+EXIT: 0
+
+ROLLBACK
+COMMAND: C:/Program Files/Git/bin/bash.exe -c chmod +x docs/artifacts/ipad-ui/ROLLBACK.sh && test -x docs/artifacts/ipad-ui/ROLLBACK.sh && ./docs/artifacts/ipad-ui/ROLLBACK.sh
+INPUT: another copy of modified component; active source untouched
+STDOUT: ROLLBACK restored baseline components.tsx; active source unchanged
+STDERR:
+EXIT: 0
+
+ROLLBACK_PROBE
+COMMAND: node docs/artifacts/ipad-ui/probe.mjs docs/artifacts/ipad-ui/rollback-test/components.tsx
+INPUT: restored verification copy
+STDOUT: {"radix_modal":false,"double_submit_guard":false,"sha256":"DCE1657EF34470263FC172EAC6E40CE3E7DE247520D01F8EABC9B91482A1D836"}
+STDERR:
+EXIT: 0
+
+ACTIVE_AFTER_ROLLBACK
+COMMAND: node docs/artifacts/ipad-ui/probe.mjs frontend/src/components.tsx
+INPUT: active application component
+STDOUT: {"radix_modal":true,"double_submit_guard":true,"sha256":"7EE0FE8451D129555703DCB7367E410FCD2AB83D2DB7D76D6969972F1468FDC3"}
+STDERR:
+EXIT: 0
+
+RESTORED STATUS: baseline component source and SHA256 restored on verification copy; radix_modal=false, double_submit_guard=false. Active source retains both true. Probe verifies source branch/hash, not runtime execution of the restored source.
+DIFF: git diff --no-index -- docs/artifacts/ipad-ui/baseline/components.tsx frontend/src/components.tsx > docs/IPAD_UI_CHANGES.diff; exit 1 means differences found.
+
+COMMAND: npm.cmd run verify
+INPUT: isolated test fixtures / workspace source
+OUTPUT: RESULT 13 category checks passed; isolated fixture DB only.
+RESULT 27 operations checks passed; isolated fixture DB only.
+RESULT 18 RBAC checks passed; fixture database isolated.
+RESULT 17 sales checks passed; isolated fixture DB only.
+RESULT 8 units checks passed; isolated fixture DB only.
+ℹ tests 58
+ℹ pass 58
+ℹ fail 0
+✓ built in 2.36s
+EXIT: 0
+FULL OUTPUT: C:\xampp\htdocs\solti\docs\artifacts\ipad-ui\verify-output.txt
+
+COMMAND: node scripts/ipad-ui-test.mjs
+INPUT: isolated test fixtures / workspace source
+OUTPUT: RESULT iPad UI passed: Chromium + WebKit, 16 viewport checks; isolated fixture only.
+EXIT: 0
+FULL OUTPUT: C:\xampp\htdocs\solti\docs\artifacts\ipad-ui\ipad-browser-output.txt
+
+COMMAND: node scripts/browser-test.mjs
+INPUT: isolated test fixtures / workspace source
+OUTPUT: RESULT browser checks passed; 0 page errors; data usaha utama tidak disentuh.
+EXIT: 0
+FULL OUTPUT: C:\xampp\htdocs\solti\docs\artifacts\ipad-ui\browser-test-output.txt
+
+COMMAND: node scripts/units-browser-test.mjs
+INPUT: isolated test fixtures / workspace source
+OUTPUT: RESULT browser checks passed; 0 page errors; data usaha utama tidak disentuh.
+EXIT: 0
+FULL OUTPUT: C:\xampp\htdocs\solti\docs\artifacts\ipad-ui\units-browser-test-output.txt
+
+COMMAND: node scripts/operations-browser-test.mjs
+INPUT: isolated test fixtures / workspace source
+OUTPUT: RESULT operations browser passed; 0 page errors; saldo 1905 gram, produk jadi 8 pcs; primary DB untouched.
+EXIT: 0
+FULL OUTPUT: C:\xampp\htdocs\solti\docs\artifacts\ipad-ui\operations-browser-test-output.txt
+
+COMMAND: node scripts/sales-browser-test.mjs
+INPUT: isolated test fixtures / workspace source
+OUTPUT: RESULT sales browser passed; 0 page errors; 5 pcs terjual, saldo 5 pcs; cashier without HPP; primary DB untouched.
+EXIT: 0
+FULL OUTPUT: C:\xampp\htdocs\solti\docs\artifacts\ipad-ui\sales-browser-test-output.txt
+
+COMMAND: node scripts/rbac-browser-test.mjs
+INPUT: isolated test fixtures / workspace source
+OUTPUT: RESULT RBAC browser passed; 0 page errors; primary database unchanged.
+EXIT: 0
+FULL OUTPUT: C:\xampp\htdocs\solti\docs\artifacts\ipad-ui\rbac-browser-test-output.txt
+
+COMMAND: node scripts/categories-browser-test.mjs
+INPUT: isolated test fixtures / workspace source
+OUTPUT: RESULT categories browser passed; 0 page errors; hierarchy, selectors, filters, archive, staff readonly, mobile360; primary DB untouched.
+EXIT: 0
+FULL OUTPUT: C:\xampp\htdocs\solti\docs\artifacts\ipad-ui\categories-browser-test-output.txt
+
+COMMAND: node scripts/verify-reference-demo.mjs
+INPUT: existing demo read-only verification
+OUTPUT: RESULT reference demo passed; 0 page errors; desktop/mobile; recipe14 lines; production178, sold5, remaining173; primary items/recipes/sales all0.
+EXIT: 0
+FULL OUTPUT: C:\xampp\htdocs\solti\docs\artifacts\ipad-ui\verify-reference-demo-output.txt
+
+Regression correction: sales browser login locator scoped to banner because two legitimate Masuk buttons exist; application login semantics unchanged.
+Local HTTP GET: http://localhost:5173 => 200; http://localhost:5178 => 200.
+Demo verification: 159 items, produced178, sold5, remaining173; primary items/recipes/sales all0.
+Limit: Chromium/WebKit touch viewport emulation, not physical iPad hardware; short viewport simulates keyboard space.
+Modules: @radix-ui/react-dialog, @radix-ui/react-alert-dialog, sonner.
+Sources: https://www.radix-ui.com/primitives/docs/components/dialog ; https://www.radix-ui.com/primitives/docs/components/alert-dialog ; https://sonner.emilkowal.ski/toaster

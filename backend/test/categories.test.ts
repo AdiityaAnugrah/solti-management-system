@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeCategoryName,categoryNameKey,categoryPath,categoryDescendants,validateCategoryTree,type CategoryNode} from '../src/domain/categories.js';
+const n=(id:number,parent_id:number|null=null,kind:'item'|'product'='item',active=true):CategoryNode=>({id,parent_id,kind,active,name:'Node '+id,sort_order:0,version:1});
+test('kategori menormalisasi spasi, case dan Unicode compatibility',()=>{assert.equal(normalizeCategoryName('  Susu   bubuk\t'),'Susu bubuk');assert.equal(categoryNameKey(' ＫＯＰＩ '),categoryNameKey('kopi'));});
+test('jalur kategori tiga tingkat dan turunannya tepat',()=>{const nodes=[n(1),n(2,1),n(3,2),n(4)];assert.deepEqual(categoryPath(3,nodes),{path:'Node 1 / Node 2 / Node 3',depth:3,selectable:true});assert.deepEqual(categoryDescendants(1,nodes),[1,2,3]);validateCategoryTree(nodes);});
+test('siklus dan self parent ditolak',()=>{assert.throws(()=>validateCategoryTree([n(1,2),n(2,1)]),{statusCode:400});assert.throws(()=>validateCategoryTree([n(1,1)]),{statusCode:400});});
+test('subtree tidak boleh melampaui tiga tingkat',()=>{assert.throws(()=>validateCategoryTree([n(1),n(2,1),n(3,2),n(4,3)]),{statusCode:400});});
+test('kelompok berbeda dan induk hilang ditolak',()=>{assert.throws(()=>categoryPath(2,[n(1),n(2,1,'product')]),{statusCode:400});assert.throws(()=>categoryPath(2,[n(2,1)]),{statusCode:400});});
+test('induk nonaktif membuat seluruh turunannya tidak selectable',()=>{assert.equal(categoryPath(2,[n(1,null,'item',false),n(2,1)]).selectable,false);});

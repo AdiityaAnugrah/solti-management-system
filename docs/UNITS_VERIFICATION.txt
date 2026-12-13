@@ -1,0 +1,84 @@
+SOLTI — satuan dan konversi
+Workspace: C:\xampp\htdocs\solti
+Changed field/branch: itemSchema.unit accepts registered codes instead of gram/ml/pcs enum; normalizeRecipeUnits converts input quantities to immutable item unit before costing and recipe snapshot.
+Other implementation: database/migrations/007_units.sql, backend/src/domain/units.ts, backend/src/unit-routes.ts, frontend/src/units.tsx, Items/Recipes/Purchases UI, PO conversion in operations.ts.
+
+MODIFIED_FILE: C:\xampp\htdocs\solti\backend\src\routes.ts
+DIFF_FILE: C:\xampp\htdocs\solti\docs\UNITS_CHANGES.diff
+VERIFICATION.txt: C:\xampp\htdocs\solti\docs\UNITS_VERIFICATION.txt
+ROLLBACK.sh: C:\xampp\htdocs\solti\docs\artifacts\units\ROLLBACK.sh
+Original copy: docs/artifacts/units/baseline/routes.ts
+Original SHA256: 7655076ACE362B1B314CC847C38A86AE2FB0989356AD6C3CCE830B9EDBAC899C
+Modified SHA256: 3F1747E1795FA0C06051C74594552CAFA4C1AF075FB5515FA953A53F3D48E013
+
+BASELINE
+Command: node docs/artifacts/units/probe.mjs docs/artifacts/units/baseline/routes.ts
+Input: original routes.ts; checks absence of gram/ml/pcs enum and presence of normalizeRecipeUnits.
+Literal output: {"extended_units":false,"recipe_conversion":false}
+Exit: 0
+
+MODIFIED
+Command: node docs/artifacts/units/probe.mjs backend/src/routes.ts
+Input: active routes.ts, same two branch checks.
+Literal output: {"extended_units":true,"recipe_conversion":true}
+Exit: 0
+
+DIFF
+Command: git diff --no-index -- docs/artifacts/units/baseline/routes.ts backend/src/routes.ts
+Output: docs/UNITS_CHANGES.diff. Exit1 = files differ.
+
+ROLLBACK — another source copy only
+Preparation: copied modified routes.ts into docs/artifacts/units/rollback-test/routes.ts.
+Command (Git Bash): chmod +x docs/artifacts/units/ROLLBACK.sh && test -x docs/artifacts/units/ROLLBACK.sh && ./docs/artifacts/units/ROLLBACK.sh docs/artifacts/units/rollback-test/routes.ts
+Input: docs/artifacts/units/rollback-test/routes.ts
+Literal output: RESTORED baseline units fixture; active units unchanged.
+Exit: 0
+Command: node docs/artifacts/units/probe.mjs docs/artifacts/units/rollback-test/routes.ts
+Input: restored copy; same branch checks.
+Literal output: {"extended_units":false,"recipe_conversion":false}
+Exit: 0
+Restored SHA256: 7655076ACE362B1B314CC847C38A86AE2FB0989356AD6C3CCE830B9EDBAC899C
+Restored behavior/status: test copy has original enum and no normalizer; active source remains changed. This is a source fixture rollback, not a full release/database downgrade.
+
+MIGRATION
+npm.cmd run db:migrate: exit0, APPLIED007_units.sql for solti_management.
+Same command with DB_NAME=solti_demo_reference_v1: exit0, APPLIED007_units.sql.
+Observed counts: solti_management {"units":37,"items":0}; solti_demo_reference_v1 {"units":37,"items":159}.
+Existing item units, balances and prices were not rewritten. New measurement_units FK validates item codes; purchase line unit code length expanded to30.
+Demo process identified by exact node command scripts/reference-demo.mjs and restarted with rebuilt backend. Primary process left running.
+
+TESTS
+npm.cmd run check: exit0, backend/frontend TypeScript.
+npm.cmd test: exit0; literal summary tests44; pass44; fail0.
+Literal: RESULT 8 units checks passed; isolated fixture DB only.
+Unit pure tests8: metric mass/volume, counts/custom factors, incompatible package/dimension, unknown/inactive units, overflow/precision rejection, zero/negative handling.
+Integration8 checks: catalog37; custom/standalone creation; idempotency/permissions/invalid factor; new item kg/liter/pack/custom; frozen item units; source recipe0.1kg -> snapshot100g/cost1000; production uses100g; PO2packages of1kg ->2000g and average10/g; failed incompatible PO rolls back; archive rules.
+Raw output: docs/artifacts/units/test-output.txt.
+npm.cmd run build: exit0; main JS257.93kB/gzip81.97kB; units lazy shared chunk5.81kB/gzip2.22kB.
+Raw output: docs/artifacts/units/build-output.txt.
+During development TypeScript caught a JSX ternary in className and a misplaced quote in a PO label; both corrected before successful check/build/browser runs.
+
+BROWSER
+node scripts/units-browser-test.mjs: exit0.
+Literal: PASS UNITS browser: custom box12 dibuat; 1kg=1000gram, 1box12=12pcs; mobile tanpa overflow.
+Literal: RESULT browser checks passed; 0 page errors; data usaha utama tidak disentuh.
+Flow includes custom unit form, calculator, recipe0.1kg costing HPP100/price150, save snapshot, desktop/mobile360.
+Raw output: docs/artifacts/units/browser-output.txt.
+node scripts/operations-browser-test.mjs: exit0; extended PO UI enters1kg instead of1000g.
+Literal: RESULT operations browser passed; 0 page errors; saldo 1905 gram, produk jadi 8 pcs; primary DB untouched.
+node scripts/rbac-browser-test.mjs: exit0.
+Literal: RESULT RBAC browser passed; 0 page errors; primary database unchanged.
+node scripts/sales-browser-test.mjs: exit0.
+Literal: RESULT sales browser passed; 0 page errors; 5 pcs terjual, saldo 5 pcs; cashier without HPP; primary DB untouched.
+node scripts/verify-reference-demo.mjs: exit0; actual demo catalog and calculator visible, ingredient price/size and stock journals still reconcile.
+Literal: RESULT reference demo passed; 0 page errors; desktop/mobile; recipe14 lines; production178, sold5, remaining173; primary items/recipes/sales all0.
+Screenshot visually reviewed: docs/demo-reference-units.png. Mobile screenshot: docs/units-catalog-mobile.png.
+
+LOCAL
+http://127.0.0.1:5178/ HTTP200; demo API4316 active.
+http://127.0.0.1:5173/ HTTP200; primary app active.
+Menu: Bahan & stok -> Satuan & konversi. Master unit selector, recipe Satuan bahan, PO Satuan isi kemasan.
+
+BOUNDARIES
+Registry factors immutable; custom units require explicit factor/root. Pack/dus/botol/shot do not silently convert to weight/volume/count. Gram/ml needs measured density (not implemented). No profile packaging per item; distinct contents use distinct unit codes. Actual material usage and stock corrections still entered in displayed item unit. Finished output/sales remain pcs, not new subrecipe gram/ml output. Quantities requiring more than6 decimal places rejected rather than silently rounded. Tests cover observed scenarios, not all possible defects.
+Guide: docs/UNITS.md.

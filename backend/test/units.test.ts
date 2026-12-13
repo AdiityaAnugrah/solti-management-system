@@ -1,0 +1,13 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {convertMeasurement,type MeasurementUnit} from '../src/domain/units.js';
+const u=(code:string,base:string,factor:string,dimension='mass',active=true):MeasurementUnit=>({code,base_code:base,factor,dimension,active,label:code,symbol:code});
+const units=[u('gram','gram','1'),u('kg','gram','1000'),u('mg','gram','0.001'),u('ml','ml','1','volume'),u('liter','ml','1000','volume'),u('pcs','pcs','1','count'),u('lusin','pcs','12','count'),u('pack','pack','1','package'),u('box12','pcs','12','count')];
+test('kg, gram dan mg terkonversi tepat tanpa float',()=>{assert.equal(convertMeasurement('2.5','kg','gram',units),'2500.000000');assert.equal(convertMeasurement('1','gram','mg',units),'1000.000000');assert.equal(convertMeasurement('0.1','mg','gram',units),'0.000100');});
+test('liter dan ml, termasuk desimal kecil',()=>{assert.equal(convertMeasurement('0.125','liter','ml',units),'125.000000');assert.equal(convertMeasurement('125','ml','liter',units),'0.125000');});
+test('lusin dan box yang isi eksplisit menjadi pcs',()=>{assert.equal(convertMeasurement('2','lusin','pcs',units),'24.000000');assert.equal(convertMeasurement('1.5','box12','pcs',units),'18.000000');});
+test('kemasan tanpa isi tidak otomatis menjadi pcs atau gram',()=>{assert.throws(()=>convertMeasurement('1','pack','pcs',units),{statusCode:400});assert.throws(()=>convertMeasurement('1','pack','gram',units),{statusCode:400});});
+test('berat dan volume tidak disamakan tanpa densitas',()=>{assert.throws(()=>convertMeasurement('1','gram','ml',units),{statusCode:400});});
+test('satuan hilang atau nonaktif ditolak',()=>{assert.throws(()=>convertMeasurement('1','unknown','gram',units),{statusCode:400});assert.throws(()=>convertMeasurement('1','kg','gram',[...units.filter(x=>x.code!=='kg'),u('kg','gram','1000','mass',false)]),{statusCode:400});});
+test('hasil melebihi presisi/batas tidak dibulatkan diam-diam',()=>{assert.throws(()=>convertMeasurement('1','pcs','lusin',units),{statusCode:400});assert.throws(()=>convertMeasurement('999999999999','kg','gram',units),{statusCode:400});});
+test('jumlah nol sah, negatif ditolak',()=>{assert.equal(convertMeasurement('0','kg','gram',units),'0.000000');assert.throws(()=>convertMeasurement('-1','kg','gram',units),{statusCode:400});});

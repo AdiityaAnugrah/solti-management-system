@@ -1,0 +1,3 @@
+import {bootstrapDeveloper} from '../../backend/dist/bootstrap.js';import{pool}from'../../backend/dist/db.js';
+if(process.env.PUBLIC_DEMO==='1')throw Error('Public demo accounts are built offline, not provisioned through this command.');
+try{if((process.env.BOOTSTRAP_PASSWORD||'').length<12)throw Error('Provide a new private BOOTSTRAP_PASSWORD of at least12 characters via environment.');const result=await bootstrapDeveloper({username:process.env.BOOTSTRAP_USERNAME||'aditya',name:process.env.BOOTSTRAP_NAME||'Pengelola SOLTI',password:process.env.BOOTSTRAP_PASSWORD});console.log(JSON.stringify(result));}finally{delete process.env.BOOTSTRAP_PASSWORD;await pool.end();}

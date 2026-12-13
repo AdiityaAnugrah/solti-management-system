@@ -1,0 +1,9 @@
+[Unit]
+Description=SOLTI daily private database backup
+[Service]
+Type=oneshot
+User=root
+ExecStart=/bin/bash /opt/solti/current/private/deployment/scripts/backup-main.sh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true

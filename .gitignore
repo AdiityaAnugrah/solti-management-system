@@ -1,0 +1,36 @@
+/backend/config.php
+/docs/test-results.txt
+/docs/browser-*.png
+/docs/rollback-test/
+node_modules/
+dist/
+.env
+*.log
+/docs/local-test-results.txt
+
+# Generated release evidence, browser captures and test logs (keep source/docs only)
+/docs/artifacts/
+/docs/browser-*.png
+/docs/*-output.txt
+/docs/*-test-output.txt
+/docs/*-results.json
+/docs/test-results.json
+/docs/*.png
+/docs/*_CHANGES.diff
+/docs/CHANGES.diff
+/docs/test-debug.txt
+/docs/baseline/
+/docs/reference-*.json
+/docs/REFERENCE_DEMO_MANIFEST.json
+/referensi/
+
+# Private deployment material and database backups
+.env.*
+!.env.example
+!**/.env.example
+*.sql.gz
+*.sql.zst
+*.dump
+*.backup
+/release-builds/
+/deployment/private/

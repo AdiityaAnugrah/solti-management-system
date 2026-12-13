@@ -1,0 +1,28 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { Decimal } from 'decimal.js';
+import { calculateCost,recipeSchema,type RecipeDocument } from '../src/domain/costing.js';
+const base:RecipeDocument={name:'Produk uji',sku:'TEST',category:'Bakery',production_mode:'stock',yield_qty:'10',order_qty:'1',waste_pct:'0',pricing_mode:'markup',profit_pct:'50',discount_pct:'0',tax_pct:'0',rounding:'1',overhead_enabled:false,costs_confirmed:true,notes:'',status:'draft',items:[{item_id:1,quantity:'100',stage:''}],labour:[],expenses:[]};
+const item={id:1,name:'Tepung',unit:'gram',package_qty:'1000',package_cost:'10000'};
+test('biaya bahan dan HPP memakai presisi desimal',()=>{const c=calculateCost(base,[item]);assert.equal(c.ingredients,'1000.000000000000');assert.equal(c.unit_cost,'100.000000000000');assert.equal(c.selling_price,'150.000000');});
+test('overhead menambah unit cost, bukan mengganti periode dengan target',()=>{const c=calculateCost({...base,overhead_enabled:true},[item],'3000',100);assert.equal(c.unit_cost,'130.000000000000');});
+test('markup 50% berbeda dengan margin 50%',()=>{assert.equal(calculateCost({...base,pricing_mode:'margin'},[item]).selling_price,'200.000000');});
+test('diskon menurunkan harga; pajak exclusive mengikuti net',()=>{const c=calculateCost({...base,discount_pct:'10',tax_pct:'10'},[item],'0',0,true);assert.equal(c.before_tax,'135.000000');assert.equal(c.tax,'13.500000');assert.equal(c.selling_price,'148.500000');assert.equal(c.profit,'35.000000');});
+test('pajak disabled tidak diterapkan meskipun tarif tersimpan',()=>assert.equal(calculateCost({...base,tax_pct:'10'},[item]).tax,'0.000000'));
+test('tarif tenaga kerja memperhitungkan jam dan menit',()=>assert.equal(calculateCost({...base,labour:[{name:'Chef',rate:'30000',hours:'1',minutes:'30'}]},[item]).labour,'45000.000000000000'));
+test('biaya per order tidak diduplikasi ke semua batch',()=>{const c=calculateCost({...base,order_qty:'2',expenses:[{name:'Kirim',group:'packaging',basis:'order',quantity:'1',unit_cost:'5000'}]},[item]);assert.equal(c.unit_cost,'100.000000000000');assert.equal(c.order_cost,'5200.000000000000');});
+test('waste hanya mengurangi hasil layak satu kali',()=>{const c=calculateCost({...base,waste_pct:'10'},[item]);assert.equal(c.good_yield,'9.000000');assert.ok(new Decimal(c.unit_cost).minus('111.111111111111').abs().lt('0.000000000001'));});
+test('air berbiaya kecil tidak dibulatkan menjadi nol',()=>{const c=calculateCost({...base,items:[{item_id:1,quantity:'3750',stage:''}]},[{...item,package_qty:'19000',package_cost:'5000'}]);assert.equal(new Decimal(c.ingredients).toFixed(6),'986.842105');});
+test('qty nol dan margin 100% ditolak oleh schema',()=>{assert.equal(recipeSchema.safeParse({...base,yield_qty:'0'}).success,false);assert.equal(recipeSchema.safeParse({...base,pricing_mode:'margin',profit_pct:'100'}).success,false);assert.equal(recipeSchema.safeParse({...base,waste_pct:'100'}).success,false);});
+test('biaya belum dikonfirmasi dan target kosong menimbulkan warning',()=>{const c=calculateCost({...base,costs_confirmed:false,overhead_enabled:true},[item]);assert.equal(c.complete,false);assert.equal(c.warnings.length,2);});
+test('referensi salt bread 178 cocok sebelum pembulatan',async()=>{
+ const snapshot=JSON.parse(await readFile(new URL('../../docs/reference-calculation.json',import.meta.url),'utf8'));
+ const cells=new Map<string,any>();for(const s of snapshot.sheets)for(const g of s.data)for(const [r,row] of g.rowData.entries())for(const [c,cell]of(row.values||[]).entries())cells.set(`${String.fromCharCode(65+g.startColumn+c)}${g.startRow+r+1}`,cell);
+ const n=(address:string)=>String(cells.get(address).effectiveValue.numberValue);
+ const ingredients=Array.from({length:14},(_,i)=>({id:i+1,name:'Bahan '+i,unit:'gram',package_qty:n(`F${i+19}`),package_cost:n(`G${i+19}`)}));
+ const c=calculateCost({...base,yield_qty:'178',profit_pct:'177',items:ingredients.map((it,i)=>({item_id:it.id,quantity:n(`D${i+19}`),stage:''}))},ingredients);
+ assert.equal(new Decimal(c.ingredients).toFixed(0),'406169');assert.equal(new Decimal(c.unit_cost).toFixed(0),'2282');assert.equal(c.selling_price,'6321.000000');
+});
+test('bahan diarsipkan atau hilang tidak menghasilkan HPP palsu',()=>{assert.throws(()=>calculateCost(base,[]));assert.throws(()=>calculateCost(base,[{...item,archived:1}]));});
+test('dua baris bahan sama tetap terhitung seluruhnya',()=>{const c=calculateCost({...base,items:[{item_id:1,quantity:'100',stage:'A'},{item_id:1,quantity:'200',stage:'B'}]},[item]);assert.equal(c.ingredients,'3000.000000000000');});

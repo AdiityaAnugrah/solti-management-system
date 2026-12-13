@@ -1,0 +1,30 @@
+[Unit]
+Description=SOLTI main API
+After=network.target mariadb.service
+[Service]
+Type=simple
+User=solti-main
+Group=solti-main
+WorkingDirectory=/opt/solti/current/private
+EnvironmentFile=/etc/solti/main.env
+ExecStart=/usr/bin/node backend/dist/server.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+UMask=0077
+MemoryMax=512M
+TasksMax=128
+LimitNOFILE=8192
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=solti-main
+[Install]
+WantedBy=multi-user.target

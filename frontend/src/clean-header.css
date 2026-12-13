@@ -1,0 +1,23 @@
+/* One context, one search action. Keep the workspace header visually quiet. */
+.topbar{height:68px;min-height:68px;gap:24px;padding-inline:32px;box-shadow:none;background:var(--brand-surface)}
+.topbar .breadcrumbs{flex:1;min-width:0;gap:12px}
+.topbar .header-page{font-size:14px;font-weight:550;line-height:1.5;letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--brand-muted)}
+.topbar .top-actions{gap:12px;flex-shrink:0}
+.topbar .menu-search{min-width:216px;min-height:44px;padding:10px 14px;gap:10px;border:1px solid transparent;border-radius:8px;background:var(--brand-soft);color:var(--brand-muted);font-size:13px;font-weight:400;box-shadow:none;justify-content:flex-start}
+.topbar .menu-search:hover{background:var(--brand-selected);color:var(--brand-primary)}
+.topbar .icon-button{width:44px;height:44px;min-width:44px;min-height:44px;border:1px solid transparent;background:transparent;border-radius:8px;box-shadow:none;color:var(--brand-muted)}
+.topbar .icon-button:hover{background:var(--brand-soft);color:var(--brand-primary)}
+.topbar button:focus-visible{outline:2px solid var(--brand-focus);outline-offset:2px}
+@media(max-width:1200px){.topbar{padding-inline:24px}}
+@media(max-width:700px){.topbar{height:60px;min-height:60px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));gap:12px}.topbar .top-actions{gap:4px}.topbar .menu-search{min-width:44px;width:44px;justify-content:center;padding:10px;background:transparent}.topbar .menu-search>span{display:none}.topbar .breadcrumbs{gap:8px}.topbar .header-page{font-size:13px}}
+@media(max-height:600px) and (orientation:landscape){.topbar{height:56px;min-height:56px}}
+/* Keep essential context visible without restoring bulky breadcrumb chrome. */
+.topbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:20px}
+.header-status{display:flex;align-items:center;gap:18px;min-width:0;color:var(--brand-muted);font-size:12px}
+.header-date,.header-connection{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.header-date small{font-size:10px;color:var(--brand-muted)}
+.header-connection[data-state=online]{color:var(--status-success)}
+.header-connection[data-state=offline],.header-connection[data-state=unreachable]{color:var(--status-danger)}
+@media(max-width:1200px){.topbar{gap:16px}.header-status{gap:12px}.topbar .menu-search{min-width:44px;width:44px;justify-content:center;padding:10px;background:transparent}.topbar .menu-search>span{display:none}}
+@media(max-width:700px){.topbar{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:44px auto;height:auto;min-height:90px;gap:3px 12px;padding-block:6px}.topbar .breadcrumbs{grid-column:1;grid-row:1}.topbar .top-actions{grid-column:2;grid-row:1}.header-status{grid-column:1/-1;grid-row:2;justify-content:space-between;padding:0 2px 4px;font-size:11px}.header-date small{font-size:10px}}
+@media(max-height:600px) and (orientation:landscape) and (min-width:701px){.topbar{height:56px;min-height:56px}.header-status{gap:10px;font-size:11px}}

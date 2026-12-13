@@ -1,0 +1,80 @@
+SOLTI — DEMO data referensi
+Workspace: C:\xampp\htdocs\solti
+Changed branch: frontend/src/App.tsx __SOLTI_DEMO__ && reference-demo-banner.
+Vite define reads SOLTI_DEMO=1 only in demo server. Primary frontend has flag false.
+
+MODIFIED_FILE: C:\xampp\htdocs\solti\frontend\src\App.tsx
+DIFF_FILE: C:\xampp\htdocs\solti\docs\REFERENCE_DEMO_CHANGES.diff
+VERIFICATION.txt: C:\xampp\htdocs\solti\docs\REFERENCE_DEMO_VERIFICATION.txt
+ROLLBACK.sh: C:\xampp\htdocs\solti\docs\artifacts\reference-demo\ROLLBACK.sh
+Original copy: docs/artifacts/reference-demo/baseline/App.tsx
+Original SHA256: 99A1BD8FB59EE4305FC32C610E82FABAD2B0EAA8C177FE49415379D3C428929E
+Modified SHA256: 4B950FEE4B2B10F8D77FDD0507F09B1A54A6AD0F766A57D3FB934A0032353B00
+
+BASELINE
+Command: node docs/artifacts/reference-demo/probe.mjs docs/artifacts/reference-demo/baseline/App.tsx
+Input: original App.tsx; probe checks literal __SOLTI_DEMO__&& conditional.
+Literal output: {"demo_banner":false}
+Exit: 0
+
+MODIFIED
+Command: node docs/artifacts/reference-demo/probe.mjs frontend/src/App.tsx
+Input: active App.tsx; same branch probe.
+Literal output: {"demo_banner":true}
+Exit: 0
+
+DIFF
+Command: git diff --no-index -- docs/artifacts/reference-demo/baseline/App.tsx frontend/src/App.tsx
+Output: docs/REFERENCE_DEMO_CHANGES.diff. Exit: 1 (files differ).
+
+ROLLBACK TEST — separate source copy only
+Preparation: copied modified App.tsx to docs/artifacts/reference-demo/rollback-test/App.tsx.
+Command (Git Bash): chmod +x docs/artifacts/reference-demo/ROLLBACK.sh && test -x docs/artifacts/reference-demo/ROLLBACK.sh && ./docs/artifacts/reference-demo/ROLLBACK.sh docs/artifacts/reference-demo/rollback-test/App.tsx
+Input: docs/artifacts/reference-demo/rollback-test/App.tsx
+Literal output: RESTORED baseline App fixture; active demo unchanged.
+Exit: 0
+Command: node docs/artifacts/reference-demo/probe.mjs docs/artifacts/reference-demo/rollback-test/App.tsx
+Input: restored source copy, same branch probe.
+Literal output: {"demo_banner":false}
+Exit: 0
+Restored SHA256: 99A1BD8FB59EE4305FC32C610E82FABAD2B0EAA8C177FE49415379D3C428929E
+Restored behavior/status: copy no longer contains demo banner branch. Active source stays changed, primary compile flag stays false, demo flag true. No database rollback/drop performed.
+
+REFERENCE IMPORT
+Command: node scripts/seed-reference-demo.mjs
+Input: docs/reference-snapshot.json, docs/reference-calculation.json; local cached readAt2026-12-12.
+Result: database solti_demo_reference_v1, 157 ingredient rows +2 bulk items, 2 fixed costs, 1 recipe with14 rows. Zero skipped ingredient rows; 14 unit mappings each/unit/pack to pcs documented in manifest. Source files unchanged.
+Literal seed output: {"result":"SEEDED","database":"solti_demo_reference_v1","items":159,"recipe":{"id":1,"rows":14,"ingredients":"406169.342105263158","unit_cost":"2281.850236546422","selling_price":"6321.000000"},"scenario":{"businessDate":"2026-12-12","purchaseId":1,"paid":"125000","outstanding":"125000","completedProduction":1,"ongoingProduction":2,"plannedProduction":3,"produced":178,"sold":5,"finishedBalance":173,"recapAdded":3}}
+Literal counts: {"items":159,"recipes":1,"sales":2,"finished_stock":"173"}
+Exit: 0
+Repeat same command:
+Literal output: EXISTING demo preserved; no duplicate seed.
+Literal counts: {"items":159,"recipes":1,"sales":2,"finished_stock":"173"}
+Exit: 0
+
+LIVE SERVER
+Command: node scripts/reference-demo.mjs
+Literal readiness: DEMO READY http://127.0.0.1:5178/ | DB solti_demo_reference_v1 | primary app unchanged
+State: process remains running; HTTP200 frontend5178 and backend4316 health.
+Primary frontend5173 also HTTP200. New server process only sets demo DB/ports in its own environment.
+Accounts: aditya uses same existing hash as local developer; owner_demo/kasir_demo/produksi_demo/gudang_demo/pembelian_demo use DemoSolti123! in demo DB only. Seeder temporary password exists only in memory and is replaced before completion; seed sessions removed. No real account password is written into source/report.
+
+VALIDATION
+npm.cmd run check: exit0, backend/frontend TypeScript.
+npm.cmd run build: exit0, Vite main JS257.90kB/gzip81.95kB.
+npm.cmd test: exit0; literal summary tests35, pass35, fail0. Raw output docs/artifacts/reference-demo/test-output.txt.
+node scripts/browser-test.mjs: exit0.
+Literal: RESULT browser checks passed; 0 page errors; data usaha utama tidak disentuh.
+node scripts/verify-reference-demo.mjs: exit0.
+Literal: PASS DEMO data: 157 ingredient rows + 2 bulk items; prices/pack sizes match manifest; fixed costs Rp9.800.000/month; both stock journals reconcile.
+Literal: RESULT reference demo passed; 0 page errors; desktop/mobile; recipe14 lines; production178, sold5, remaining173; primary items/recipes/sales all0.
+Early browser attempts failed test selectors (159 includes child label data; recipe accessible name also appears on action labels). Selectors narrowed to stat strong and table-name b; final complete run passed, no application change required.
+Validation checks manifest prices/pack sizes against actual DB items, 14 recipe rows and exact ingredient cost against API, monthly fixed costs, partial PO balance125000, reserved materials, raw/finished lot journals, sale total5/31605, 173 remaining, closed scope, primary business tables zero, and same aditya password hash without printing it.
+Browser result reopened: docs/artifacts/reference-demo/browser-result.json.
+Screenshots: docs/demo-reference-dashboard.png, demo-reference-recipe.png, demo-reference-purchase.png, demo-reference-production.png, demo-reference-sales.png, demo-reference-mobile.png. Recipe/mobile visually reviewed.
+
+SOURCE VS SIMULATION
+Reference ingredient prices and recipe quantities are preserved. Opening quantities, suppliers, purchase/payment, production, sales and waste are explicitly DEMO scenarios, not invented historical spreadsheet transactions. Spreadsheet stock emojis are not physical balances.
+Markup177%, tax disabled, no overhead on reference recipe; monthly target remains unconfigured. Reference Garam8g/Rp3870 retained with note. Empty recipe template not published.
+This demo proves listed implemented flows, not perfection/all roadmap complete. Customer orders, made-to-order, returns/reversals, separate supplier invoice entity, backups and VPS deployment remain open.
+Usage: docs/REFERENCE_DEMO.md. Full import mapping: docs/REFERENCE_DEMO_MANIFEST.json.

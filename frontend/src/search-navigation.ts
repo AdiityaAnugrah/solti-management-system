@@ -1,0 +1,3 @@
+import {useEffect,useState} from 'react';
+export function readSearchTarget(page:string){const [route,query='']=location.hash.slice(1).split('?');const p=new URLSearchParams(route===page?query:'');const raw=p.get('id')||'',id=/^[1-9]\d{0,9}$/.test(raw)?Number(raw):null;return{search:(p.get('search')||'').slice(0,100),view:p.get('view')||'',id};}
+export function useSearchTarget(page:string){const [target,setTarget]=useState(()=>readSearchTarget(page));useEffect(()=>{const update=()=>setTarget(readSearchTarget(page));addEventListener('hashchange',update);return()=>removeEventListener('hashchange',update);},[page]);return target;}

@@ -1,0 +1,85 @@
+SOLTI MANAGEMENT SYSTEM — VERIFIKASI FONDASI LOKAL
+Tanggal: 2026-12-12
+CWD: C:\xampp\htdocs\solti
+
+Changed branch/field:
+  backend/src/domain/costing.ts: calculateCost, doc.overhead_enabled, unit_cost.
+  Baseline fixture menghitung biaya bahan saja; modified menghitung dengan Decimal,
+  tenaga kerja, expense, waste, overhead, diskon dan harga. Output uang berupa string.
+
+MODIFIED_FILE: C:\xampp\htdocs\solti\backend\src\domain\costing.ts
+DIFF_FILE: C:\xampp\htdocs\solti\docs\CHANGES.diff
+VERIFICATION: C:\xampp\htdocs\solti\docs\VERIFICATION.txt
+ROLLBACK: C:\xampp\htdocs\solti\docs\artifacts\ROLLBACK.sh
+
+Original fixture SHA256:
+679ECFF8E2122B4189E9C9119105DB2699F68FE535CBAD6EE02C744041B40CE0
+Preserved at docs/artifacts/costing.baseline.ts.
+Modified SHA256:
+6DF9266C13FEDCCC38A909172E95DDC03F839FF21B14F328003B455A72245A10
+
+BASELINE
+Command: node --disable-warning=ExperimentalWarning --experimental-strip-types docs/artifacts/probe.mjs docs/artifacts/costing.baseline.ts
+Input: quantity=100; package_cost=10000; package_qty=1000; yield_qty=10.
+Literal stdout: {"ingredients":1000,"unit_cost":100}
+Exit status: 0
+
+MODIFIED
+Command: node --disable-warning=ExperimentalWarning --experimental-strip-types docs/artifacts/probe.mjs backend/src/domain/costing.ts
+Input: same ingredients; yield_qty=10; overhead_enabled=true; monthly_fixed=3000;
+monthly_target=100; costs_confirmed=true; profit_pct=50; pricing_mode=markup.
+Literal stdout: {"ingredients":"1000.000000000000","unit_cost":"130.000000000000"}
+Exit status: 0
+
+ROLLBACK — tested on another copy, not on active application
+Preparation: Copy-Item backend/src/domain/costing.ts docs/artifacts/rollback-test/costing.ts
+Command: & 'C:\Program Files\Git\bin\bash.exe' docs/artifacts/ROLLBACK.sh docs/artifacts/rollback-test/costing.ts
+Input: only docs/artifacts/rollback-test/costing.ts; script checks resolved directory.
+Literal stdout: RESTORED baseline costing fixture; active application unchanged.
+Exit status: 0
+Executable check: bash -c 'test -x docs/artifacts/ROLLBACK.sh' — exit 0.
+Restored behavior command: node --disable-warning=ExperimentalWarning --experimental-strip-types docs/artifacts/probe.mjs docs/artifacts/rollback-test/costing.ts
+Literal stdout: {"ingredients":1000,"unit_cost":100}
+Exit status: 0
+Restored SHA256 matches original fixture.
+Active modified module still returns unit_cost=130.000000000000; left changed.
+This is a diagnostic costing fixture rollback, not a full application/database downgrade.
+
+TESTS
+Command: npm run check
+Result: backend tsc --noEmit and frontend tsc --noEmit passed. Exit 0.
+Command: npm run build
+Result: backend tsc; frontend TypeScript + vite build passed. Exit 0.
+Command: npm test
+Literal summary: tests 18; pass 18; fail 0; cancelled 0; skipped 0; todo 0.
+Result: 17 domain/format tests + 1 API test containing 12 sequential API checks.
+Database: dynamically named solti_test_*; fixture database removed after test.
+Exit status: 0.
+Command: node scripts/browser-test.mjs
+Result: dashboard desktop; mobile 360px/navigation/no horizontal page overflow;
+setup owner; create item/opening stock; recipe composition/confirm costs;
+HPP Rp100; price Rp150; publish; detail; report; audit.
+Literal final stdout: RESULT browser checks passed; 0 page errors; data usaha utama tidak disentuh.
+Database: solti_test_e2e_*; removed after test. Exit status: 0.
+
+LOCAL SERVICE
+Frontend: http://127.0.0.1:5173/
+API: http://127.0.0.1:4311/api/v1/health
+Command: (Invoke-WebRequest http://127.0.0.1:5173/api/v1/health -UseBasicParsing).Content
+Literal stdout: {"status":"ok","application":"SOLTI MANAGEMENT SYSTEM","phase":"foundation"}
+Exit status: 0.
+Command: (Invoke-WebRequest http://127.0.0.1:5173/api/v1/session -UseBasicParsing).Content
+Literal initial stdout: {"user":null,"csrf":null,"setup_required":true}
+Exit status: 0.
+Primary DB at final audit: solti_management; users=0, items=0, recipes=0.
+No default password; create owner account through local UI.
+Local server process remains running at handover; npm run dev starts it again if stopped.
+
+SCREENSHOTS (opened and visually reviewed)
+C:\xampp\htdocs\solti\docs\browser-dashboard.png
+C:\xampp\htdocs\solti\docs\browser-mobile.png
+C:\xampp\htdocs\solti\docs\browser-recipe-test.png (test fixture only)
+
+LIMITS
+Belanja/produksi/penjualan and operational transactions are explicitly next-stage screens.
+Full remaining scope in docs/STATUS-IMPLEMENTASI.md. No VPS changes were made.

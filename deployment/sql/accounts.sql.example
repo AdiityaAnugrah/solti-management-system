@@ -1,0 +1,16 @@
+-- Replace placeholders only in a private session; never publish the resulting credentials.
+CREATE DATABASE IF NOT EXISTS solti_management CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE IF NOT EXISTS solti_demo_public CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'solti_app'@'127.0.0.1' IDENTIFIED BY 'CHANGE_PRIVATE_MAIN_PASSWORD';
+CREATE USER 'solti_demo'@'127.0.0.1' IDENTIFIED BY 'CHANGE_PRIVATE_DEMO_PASSWORD';
+GRANT SELECT, INSERT, UPDATE, DELETE ON solti_management.* TO 'solti_app'@'127.0.0.1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON solti_demo_public.* TO 'solti_demo'@'127.0.0.1';
+-- Separate private migration/reset credentials get DDL rights on ONE schema only, never *.*.
+CREATE USER 'solti_migrate'@'127.0.0.1' IDENTIFIED BY 'CHANGE_PRIVATE_MIGRATION_PASSWORD';
+GRANT ALL PRIVILEGES ON solti_management.* TO 'solti_migrate'@'127.0.0.1';
+CREATE USER 'solti_demo_reset'@'127.0.0.1' IDENTIFIED BY 'CHANGE_PRIVATE_RESET_PASSWORD';
+GRANT ALL PRIVILEGES ON solti_demo_public.* TO 'solti_demo_reset'@'127.0.0.1';
+CREATE USER 'solti_backup'@'127.0.0.1' IDENTIFIED BY 'CHANGE_PRIVATE_BACKUP_PASSWORD';
+GRANT SELECT, SHOW VIEW, TRIGGER, EVENT ON solti_management.* TO 'solti_backup'@'127.0.0.1';
+-- Set demo resource quotas after load rehearsal; both users remain schema-isolated.
+ALTER USER 'solti_demo'@'127.0.0.1' WITH MAX_USER_CONNECTIONS 3;
