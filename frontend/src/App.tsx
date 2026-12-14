@@ -12,6 +12,7 @@ import type { Session,Dashboard,User } from './types';
 
 
 import { can,canPage } from './access';
+import {PwaInstall} from './pwa-install';
 declare const __SOLTI_DEMO__:boolean;
 const AccountDialog=lazy(()=>import('./account-dialog').then(m=>({default:m.AccountDialog})));
 const ThemeControl=lazy(()=>import('./theme-control').then(m=>({default:m.ThemeControl})));
@@ -59,6 +60,7 @@ export function App(){
    </div>
   </aside>
   <div className="workspace" inert={drawer&&sidebar}><header className="topbar"><div className="breadcrumbs"><button className="icon-button mobile-toggle" aria-label="Buka navigasi" ref={menuButton} aria-expanded={sidebar} aria-controls="workspace-navigation" onClick={event=>{event.currentTarget.focus();setSidebar(true);}}><Menu size={22}/></button><b className="header-page" aria-label="Halaman saat ini">{current}</b></div><Suspense fallback={<div className="header-status" role="status">Memeriksa koneksi…</div>}><HeaderStatus/></Suspense><div className="top-actions"><button className="button menu-search" aria-label="Cari menu dan data" onClick={()=>{setQuick(true);}}><Search size={17}/><span>Cari menu atau data</span></button><Suspense fallback={null}><ThemeControl/></Suspense>{user?<button className="icon-button" title="Keluar" aria-label="Keluar" disabled={loggingOut} aria-busy={loggingOut} onClick={event=>{event.currentTarget.focus();void logout();}}><LogOut size={17}/></button>:<button className="button small" onClick={()=>setAuth(true)}>{session?.setup_required?'Buat akun pemilik':'Masuk'}</button>}</div></header>
+  <PwaInstall active={!__SOLTI_DEMO__&&!!user}/>
   <Suspense fallback={<Loading/>}><main id="main-content"><ErrorMessage error={error}/>{page==='ringkasan'&&canPage(user,page)?<DashboardPage user={user} refresh={refresh} onSetup={()=>setAuth(true)} go={go} setupRequired={!!session?.setup_required}/>:!canPage(user,page)?<Empty title="Akses halaman dibatasi" description="Menu ini tidak termasuk izin role kamu. Hubungi pengelola akses jika diperlukan."/>:page==='bahan'?<ItemsPage {...props!}/>:page==='resep'?<RecipesPage {...props!}/>:page==='belanja'?<PurchasesPage {...props!}/>:page==='produksi'?<ProductionPage {...props!}/>:page==='penjualan'?<SalesPage {...props!}/>:page==='pengaturan'?<SettingsPage {...props!}/>:page==='laporan'?<ReportsPage {...props!}/>:page==='bantuan'?<HelpPage user={user}/>:<UpcomingPage page={page} go={go}/>}
   </main></Suspense><footer className="app-footer"><span>SOLTI</span><span>Bahasa Indonesia · Rupiah (IDR) · WIB</span></footer></div>
   {account&&<Suspense fallback={<Loading/>}><AccountDialog user={user} publicDemo={!!session?.public_demo} onClose={()=>{setAccount(false);requestAnimationFrame(()=>{if(drawer)menuButton.current?.focus({preventScroll:true});else aside.current?.querySelector<HTMLElement>('.profile')?.focus({preventScroll:true});});}} onPasswordChanged={()=>{sessionRevision.current++;setAccount(false);setCsrf(null);setSession({user:null,csrf:null,setup_required:false});setQuick(false);go('ringkasan');toast.success('Kata sandi diperbarui. Silakan masuk kembali.');}}/></Suspense>}
