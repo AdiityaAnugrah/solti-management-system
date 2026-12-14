@@ -60,7 +60,7 @@ Perintah dan bukti operasional terbaru: SALES_VERIFICATION.txt; operasional: OPE
 
 ## Batas model pengadaan saat ini
 
-Satu saldo tagihan berbasis penerimaan per PO; belum ada invoice pemasok terpisah, uang muka pemasok, atau alokasi ongkir. Posting penerimaan/pembayaran/hasil produksi tidak dapat diedit; reversal dokumen masih tahap berikutnya. Detail: OPERATIONS.md.
+Satu saldo tagihan berbasis penerimaan per PO; belum ada invoice pemasok terpisah, uang muka pemasok, atau alokasi ongkir. Reversal beralasan tersedia untuk pembayaran, penerimaan lot yang belum berubah, dan hasil produksi yang belum memiliki mutasi lanjutan. Koreksi historis yang sudah berdampak ke transaksi berikutnya ditolak untuk menjaga ledger; gunakan proses koreksi stok/keuangan yang sesuai. Detail: OPERATIONS.md.
 
 ## Satuan & konversi
 

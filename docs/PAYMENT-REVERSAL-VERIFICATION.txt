@@ -1,0 +1,30 @@
+SOLTI — verifikasi pembatalan catatan pembayaran supplier
+
+Perubahan:
+- POST /api/v1/purchases/:id/payments/:paymentId/reverse
+- Izin khusus purchases.reverse untuk Developer/Pemilik/Admin; Keuangan tidak dapat membatalkan.
+- Reversal append-only menyimpan alasan, pelaku, waktu; histori pembayaran asli tidak dihapus.
+- Paid total dan sisa tagihan dihitung ulang; jumlah stok tidak disentuh.
+- UI menampilkan status/alasan dan menjelaskan bahwa reversal tidak mengirim atau menarik uang.
+- Migration: database/migrations/010_supplier_payment_reversals.sql
+
+API + MariaDB fixture:
+Command: node --import tsx --test --test-force-exit --test-reporter=spec backend/test/operations-integration.test.ts
+Result: exit 0; 28 OPS checks passed; isolated fixture database.
+Key output: PASS OPS pembatalan pembayaran beralasan mengembalikan tagihan tanpa mengubah stok dan tidak dapat diulang
+
+Browser fixture:
+Command: node scripts/operations-browser-test.mjs
+Result: exit 0; 0 page errors; primary database untouched.
+Key output: PASS OPS browser: pembayaran dibatalkan dengan alasan, tetap di riwayat dan sisa tagihan kembali Rp10.000.
+
+Full backend suite:
+Command: npm test
+Result: exit 0; 104 tests passed, 0 failed.
+
+Type-check:
+Command: npm run check
+Result: exit 0; backend and frontend TypeScript checks passed.
+
+Batas versi awal:
+File ini mencatat verifikasi pertama untuk reversal pembayaran. Verifikasi lanjutan yang meliputi penerimaan dan hasil produksi ada di OPERATIONS-REVERSAL-VERIFICATION.txt. Reversal pembayaran tetap hanya mengoreksi catatan/tagihan SOLTI; transfer/refund nyata ditangani di luar aplikasi.

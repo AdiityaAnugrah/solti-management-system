@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import mysql from 'mysql2/promise';
-import { readFile } from 'node:fs/promises';
+import { readFile,readdir } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 test('RBAC hierarkis: bootstrap Developer, role khusus, anti-escalation dan pencabutan sesi',async()=>{
  const name='solti_test_rbac_'+Date.now()+'_'+randomBytes(3).toString('hex');
  assert.match(name,/^solti_test_rbac_\d+_[a-f0-9]{6}$/);
  const db=await mysql.createConnection({host:'127.0.0.1',user:'root',password:'',multipleStatements:true});
  await db.query(`CREATE DATABASE \`${name}\` CHARACTER SET utf8mb4`);await db.query(`USE \`${name}\``);
- for(const file of ['001_foundation.sql','002_rbac.sql','003_rbac_integrity.sql','004_operations.sql','005_reservations.sql','006_sales.sql','007_units.sql','008_categories.sql'])await db.query(await readFile(new URL('../../database/migrations/'+file,import.meta.url),'utf8'));
+ for(const file of (await readdir(new URL('../../database/migrations/',import.meta.url))).filter(f=>f.endsWith('.sql')).sort())await db.query(await readFile(new URL('../../database/migrations/'+file,import.meta.url),'utf8'));
  process.env.DB_NAME=name;
  const {createApp}=await import('../src/app.js'),{pool}=await import('../src/db.js'),{bootstrapDeveloper}=await import('../src/bootstrap.js');
  const app=await createApp();let cookie='',csrf='',client=10;const password='FixturePassword123#';let passed=0;
@@ -24,6 +24,7 @@ test('RBAC hierarkis: bootstrap Developer, role khusus, anti-escalation dan penc
   await check('bootstrap membuat dev tanpa menyimpan password plaintext',async()=>{assert.equal((await bootstrapDeveloper({name:'Developer Fixture',username:'devfixture',password})).status,'created');assert.equal((await bootstrapDeveloper({name:'Developer Fixture',username:'devfixture',password})).status,'existing_verified');const user=await login('devfixture');devId=user.id;assert.equal(user.role,'dev');assert.equal(user.role_level,100);assert.deepEqual(user.permissions,['*']);const [r]=await db.query<mysql.RowDataPacket[]>('SELECT password_hash FROM app_users WHERE id=?',[devId]);assert.notEqual(r[0].password_hash,password);});
   await check('login salah tetap ditolak; bootstrap tidak menimpa akun lama',async()=>{assert.equal((await request('POST','/auth/login',{username:'devfixture',password:'SalahPassword123'})).status,401);await assert.rejects(bootstrapDeveloper({name:'Fixture',username:'devfixture',password:'PasswordBerbeda123#'}));});
   await check('Developer melihat 10 role dan seluruh katalog izin',async()=>{const r=await request('GET','/roles');assert.equal(r.status,200);assert.equal(r.body.length,10);assert.equal(r.body.find((x:any)=>x.code==='dev').manageable,false);assert.ok((await request('GET','/permissions')).body.length>=30);});
+  await check('izin reversal transaksi hanya tersedia untuk Developer/Pemilik/Admin bawaan',async()=>{const roles=(await request('GET','/roles')).body;for(const code of ['dev','owner','admin']){assert.ok(roles.find((r:any)=>r.code===code).permissions.includes('purchases.reverse'));assert.ok(roles.find((r:any)=>r.code===code).permissions.includes('production.reverse'));}for(const code of ['manager','finance','production','purchasing','warehouse','cashier','viewer']){assert.ok(!roles.find((r:any)=>r.code===code).permissions.includes('purchases.reverse'));assert.ok(!roles.find((r:any)=>r.code===code).permissions.includes('production.reverse'));}});
   await check('Developer dapat membuat owner/admin/staf dan role operasional lain',async()=>{ownerId=await create('ownerfixture','owner');adminId=await create('adminfixture','admin');productionId=await create('productionfixture','production');for(const role of ['manager','finance','purchasing','warehouse','cashier','viewer'])await create(role+'fixture',role);});
   await check('role khusus dan user role khusus benar-benar tersimpan',async()=>{assert.equal((await request('POST','/roles',custom)).status,200);customId=await create('barfixture',custom.code);assert.ok((await request('GET','/roles')).body.some((r:any)=>r.code===custom.code));});
   await check('izin baca master tidak membocorkan harga atau saldo stok',async()=>{

@@ -6,8 +6,8 @@ export const permissionDependencies:Record<string,string[]>={
  'users.write':['users.read','roles.read'],'users.reset':['users.read'],
  'roles.write':['roles.read'],'settings.write':['settings.read'],
  'stock.adjust':['stock.read'],'stock.approve':['stock.read'],
- 'purchases.write':['purchases.read','items.read','items.price'],'purchases.receive':['purchases.read','stock.read'],'purchases.pay':['purchases.read'],
- 'production.write':['production.read','recipes.read','stock.read'],
+ 'purchases.write':['purchases.read','items.read','items.price'],'purchases.receive':['purchases.read','stock.read'],'purchases.pay':['purchases.read'],'purchases.reverse':['purchases.read','purchases.pay'],
+ 'production.write':['production.read','recipes.read','stock.read'],'production.reverse':['production.read','production.write'],
  'sales.write':['sales.read'],'sales.reverse':['sales.read'],'orders.write':['orders.read'],'orders.pay':['orders.read'],
 };
 export const hasPermission=(user:Pick<AccessPrincipal,'permissions'>|null|undefined,permission:string)=>
@@ -49,13 +49,14 @@ export const routePermissions:Record<string,string>={
  'GET /api/v1/suppliers':'purchases.read','POST /api/v1/suppliers':'purchases.write','PUT /api/v1/suppliers/:id':'purchases.write',
  'GET /api/v1/purchases':'purchases.read','GET /api/v1/purchases/:id':'purchases.read',
  'POST /api/v1/purchases':'purchases.write','POST /api/v1/purchases/:id/order':'purchases.write',
- 'POST /api/v1/purchases/:id/cancel':'purchases.write','POST /api/v1/purchases/:id/receipts':'purchases.receive',
+ 'POST /api/v1/purchases/:id/cancel':'purchases.write','POST /api/v1/purchases/:id/receipts':'purchases.receive','POST /api/v1/purchases/:id/receipts/:receiptId/reverse':'purchases.reverse',
  'POST /api/v1/purchases/:id/payments':'purchases.pay',
+ 'POST /api/v1/purchases/:id/payments/:paymentId/reverse':'purchases.reverse',
  'GET /api/v1/inventory/lots':'stock.read','GET /api/v1/inventory/adjustments':'stock.read',
  'POST /api/v1/inventory/adjustments':'stock.adjust','POST /api/v1/inventory/adjustments/:id/decide':'stock.approve',
  'GET /api/v1/production':'production.read','GET /api/v1/production/:id':'production.read',
  'POST /api/v1/production':'production.write','POST /api/v1/production/:id/complete':'production.write',
  'POST /api/v1/production/:id/start':'production.write',
- 'POST /api/v1/production/:id/cancel':'production.write','GET /api/v1/finished-stock':'stock.read',
+ 'POST /api/v1/production/:id/cancel':'production.write','POST /api/v1/production/:id/reverse':'production.reverse','GET /api/v1/finished-stock':'stock.read',
 };
 export const publicRoutes=new Set(['GET /api/v1/health','GET /api/v1/session','POST /api/v1/auth/setup','POST /api/v1/auth/login','POST /api/v1/auth/logout']);

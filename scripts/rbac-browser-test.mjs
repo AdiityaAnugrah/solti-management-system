@@ -1,7 +1,7 @@
 import {acceptAppDialogs} from './browser-dialogs.mjs';
 import { chromium,expect } from '@playwright/test';
 import mysql from 'mysql2/promise';
-import { readFile } from 'node:fs/promises';
+import { readFile,readdir } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 import { createServer } from 'vite';
 import { resolve } from 'node:path';
@@ -10,7 +10,7 @@ const db=await mysql.createConnection({host:'127.0.0.1',user:'root',password:'',
 let browser,app,vite,pool;const errors=[];const password='BrowserFixture!1234';
 try{
  await db.query(`CREATE DATABASE \`${database}\` CHARACTER SET utf8mb4`);await db.query(`USE \`${database}\``);
- for(const file of ['001_foundation.sql','002_rbac.sql','003_rbac_integrity.sql','004_operations.sql','005_reservations.sql','006_sales.sql','007_units.sql','008_categories.sql'])await db.query(await readFile('database/migrations/'+file,'utf8'));
+ for(const file of (await readdir('database/migrations')).filter(f=>f.endsWith('.sql')).sort())await db.query(await readFile('database/migrations/'+file,'utf8'));
  process.env.DB_NAME=database;process.env.APP_ORIGIN='http://127.0.0.1:5175';process.env.SOLTI_API_URL='http://127.0.0.1:4313';
  const {bootstrapDeveloper}=await import('../backend/dist/bootstrap.js');await bootstrapDeveloper({name:'Developer Pengujian',username:'devbrowser',password});
  pool=(await import('../backend/dist/db.js')).pool;const {createApp}=await import('../backend/dist/app.js');app=await createApp();await app.listen({host:'127.0.0.1',port:4313});

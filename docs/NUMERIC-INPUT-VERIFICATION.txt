@@ -1,0 +1,13 @@
+SOLTI — keypad angka & verifikasi tablet
+
+Perubahan:
+- Input bilangan bulat memakai input teks dengan inputMode=numeric, pola digit, serta validasi min/max. Ini menghindari spinner dan memberi keypad numerik tablet.
+- Input desimal/rupiah tetap memakai DecimalInput dengan inputMode=decimal dan parser angka Indonesia.
+- Kontrol angka menggunakan label formulir yang terhubung, tinggi sentuh minimal 48 px, dan teks 16 px.
+- Form produksi, retur/penjualan, koreksi stok, pengaturan target, urutan kategori, dan tingkat role memakai kontrol integer baru.
+
+Verifikasi:
+- npm run verify — exit 0; type-check lulus, 104 tes lulus/0 gagal, build frontend/backend lulus.
+- node scripts/operations-browser-test.mjs — exit 0; 0 page errors; input numeric/decimal diverifikasi; desimal ditolak pada kolom integer.
+- Browser memeriksa dialog dan overflow horizontal pada 768×1024 (tablet potret), 1024×768 (tablet lanskap), dan 1366×1024 (tablet besar/desktop), termasuk tinggi kontrol dan ukuran teks.
+- Fixture DB browser terisolasi; database utama tidak disentuh.

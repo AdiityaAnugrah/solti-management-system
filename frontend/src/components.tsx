@@ -11,6 +11,17 @@ export function DecimalInput({value,onChange,...props}:{value:string;onChange:(v
  const [text,setText]=useState(localized(value)),focused=useRef(false);useEffect(()=>{if(!focused.current)setText(localized(value));},[value]);
  return <input {...props} inputMode="decimal" value={text} onFocus={()=>{focused.current=true;}} onChange={e=>{setText(e.target.value);const parsed=canonical(e.target.value);e.target.setCustomValidity(parsed==='INVALID'?'Gunakan format Indonesia, misalnya 1.000 atau 0,5.':'');onChange(parsed);}} onBlur={()=>{focused.current=false;if(value!=='INVALID')setText(localized(value));}}/>;
 }
+export function IntegerInput({value,onChange,min,max,required,disabled,placeholder,id,'aria-describedby':describedBy}:{value:string|number;onChange:(value:string)=>void;min?:number;max?:number;required?:boolean;disabled?:boolean;placeholder?:string;id?:string;'aria-describedby'?:string}){
+ const validate=(input:HTMLInputElement,next:string)=>{
+  if(!next){input.setCustomValidity('');return;}
+  if(!/^\d+$/.test(next)){input.setCustomValidity('Masukkan bilangan bulat tanpa tanda titik atau koma.');return;}
+  const number=Number(next);
+  if(min!==undefined&&number<min){input.setCustomValidity(`Nilai minimal ${min}.`);return;}
+  if(max!==undefined&&number>max){input.setCustomValidity(`Nilai maksimal ${max}.`);return;}
+  input.setCustomValidity('');
+ };
+ return <input id={id} aria-describedby={describedBy} type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="off" value={value} required={required} disabled={disabled} placeholder={placeholder} aria-valuemin={min} aria-valuemax={max} onChange={event=>{validate(event.currentTarget,event.currentTarget.value);onChange(event.currentTarget.value);}} onBlur={event=>validate(event.currentTarget,event.currentTarget.value)}/>;
+}
 export function ModalForm({children,onSubmit}:{children:ReactNode;onSubmit:(event:FormEvent<HTMLFormElement>)=>void}){
  const parts=Children.toArray(children),isAction=(child:ReactNode)=>isValidElement<{className?:string}>(child)&&child.props.className?.split(/\s+/).includes('form-actions');
  const actions=parts.filter(isAction),body=parts.filter(child=>!isAction(child));

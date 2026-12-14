@@ -9,7 +9,7 @@ import { PageHeading,type PageProps } from '../App';
 import { api,write } from '../api';
 import { can } from '../access';
 import { AccessPanel } from './Access';
-import {ModalForm, Field,DecimalInput,Modal,ErrorMessage,Submit,useFormAction,useResource,Empty,Loading } from '../components';
+import {ModalForm, Field,IntegerInput,DecimalInput,Modal,ErrorMessage,Submit,useFormAction,useResource,Empty,Loading } from '../components';
 import { money,num,date,roles,csv } from '../format';
 import type { Settings,User,Recipe } from '../types';
 export function SettingsPage(props:PageProps){
@@ -26,7 +26,7 @@ export function SettingsPage(props:PageProps){
 function BusinessForm({settings,manager,...props}:{settings:Settings;manager:boolean}&PageProps){
  const [name,setName]=useState(settings.business_name),[target,setTarget]=useState(String(settings.monthly_target));
  const form=useFormAction(async()=>{await write('/settings',{business_name:name,monthly_target:Number(target)},'PUT');props.changed();props.notify('Pengaturan usaha disimpan.');});
- return <form onSubmit={form.submit}><h2>Profil usaha</h2><p className="muted">Nama aplikasi tetap SOLTI MANAGEMENT SYSTEM.</p><ErrorMessage error={form.error}/><Field label="Nama usaha"><input required minLength={2} maxLength={120} disabled={!manager} value={name} onChange={e=>setName(e.target.value)}/></Field><Field label="Target produksi bulanan (pcs)" hint="Dipakai untuk alokasi biaya tetap. Isi berdasarkan kapasitas usaha, bukan angka contoh."><input type="number" min={0} max={10000000} step={1} disabled={!manager} value={target} onChange={e=>setTarget(e.target.value)}/></Field>{manager&&<Submit busy={form.busy}>Simpan pengaturan</Submit>}</form>;
+ return <form onSubmit={form.submit}><h2>Profil usaha</h2><p className="muted">Nama aplikasi tetap SOLTI MANAGEMENT SYSTEM.</p><ErrorMessage error={form.error}/><Field label="Nama usaha"><input required minLength={2} maxLength={120} disabled={!manager} value={name} onChange={e=>setName(e.target.value)}/></Field><Field label="Target produksi bulanan (pcs)" hint="Dipakai untuk alokasi biaya tetap. Isi berdasarkan kapasitas usaha, bukan angka contoh."><IntegerInput min={0} max={10000000} disabled={!manager} value={target} onChange={setTarget}/></Field>{manager&&<Submit busy={form.busy}>Simpan pengaturan</Submit>}</form>;
 }
 function CostForm({onSaved,onClose}:{onSaved:()=>void;onClose:()=>void}){const [name,setName]=useState(''),[amount,setAmount]=useState('0'),[period,setPeriod]=useState('monthly');const form=useFormAction(async()=>{await write('/costs',{name,amount,period});onSaved();});return <ModalForm onSubmit={form.submit} ><ErrorMessage error={form.error}/><Field label="Nama biaya"><input autoFocus required minLength={2} value={name} onChange={e=>setName(e.target.value)} placeholder="Contoh: Sewa tempat"/></Field><Field label="Nominal biaya (Rp)"><DecimalInput required value={amount} onChange={setAmount}/></Field><Field label="Periode nominal di atas"><select value={period} onChange={e=>setPeriod(e.target.value)}><option value="monthly">Bulanan</option><option value="yearly">Tahunan — dibagi 12 untuk biaya bulanan</option></select></Field><div className="form-actions"><button className="button" type="button" onClick={onClose}>Batal</button><Submit busy={form.busy}>Simpan biaya</Submit></div></ModalForm>;}
 export function ReportsPage(props:PageProps){

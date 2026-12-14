@@ -1,0 +1,43 @@
+SOLTI — verifikasi reversal pengadaan, stok, dan produksi
+
+Migration:
+database/migrations/011_receipt_production_reversals.sql
+
+Receipt reversal:
+- POST /api/v1/purchases/:id/receipts/:receiptId/reverse
+- Izin purchases.reverse (Developer/Pemilik/Admin bawaan).
+- Menolak lot yang berubah, punya reservasi/karantina/pengajuan tertunda, atau memiliki mutasi lebih baru pada bahan.
+- Menolak bila pembayaran membuat saldo tagihan negatif; pembayaran terkait harus dibalik dahulu.
+- Snapshot stok/HPP rata-rata sebelum penerimaan digunakan untuk memulihkan nilai tepat. Histori harga acuan tidak dihapus.
+
+Production reversal:
+- POST /api/v1/production/:id/reverse
+- Izin production.reverse (Developer/Pemilik/Admin bawaan).
+- Menolak output yang sudah bergerak/dijual/dikoreksi atau bahan yang punya mutasi setelah batch.
+- Memulihkan kuantitas ke lot sumber, mengosongkan lot produk jadi yang masih utuh, menambah mutasi kompensasi, lalu menandai batch reversed.
+
+API + MariaDB fixture:
+Command: node --import tsx --test --test-force-exit --test-reporter=spec backend/test/operations-integration.test.ts
+Result: exit 0; 32 OPS checks passed; fixture database isolated.
+Critical checks: receipt reversal restores stock and exact average cost; payment must be reversed first; later material movement blocks receipt/production reversal; changed finished lot blocks production reversal; retry and role denials are covered.
+
+RBAC fixture:
+Command: node --import tsx --test --test-force-exit --test-reporter=spec backend/test/rbac-integration.test.ts
+Result: exit 0; 19 RBAC checks passed; fixture database isolated.
+
+Browser fixture:
+Command: node scripts/operations-browser-test.mjs
+Result: exit 0; 0 page errors; primary database untouched. UI shows receipt and production reversal actions only to an authorized Developer fixture.
+
+Full verify:
+Command: npm run verify
+Result: exit 0; backend/frontend TypeScript check passed; backend tests 104 passed, 0 failed; backend and frontend production builds passed.
+
+Release package:
+Command: npm run build:release -- --out=release-builds/reversals-20261214
+Result: exit 0; separate main/demo assets and private backend/shared/migrations built at release-builds/2026-12-14T06-52-10-885Z.
+Preflight: node scripts/release-preflight.mjs release-builds/2026-12-14T06-52-10-885Z
+Result: exit 0; RELEASE_PREFLIGHT_OK (hashes, public roots, JS/CSS entrypoints, brand icons, distinct main/demo outputs, CSP).
+
+Boundaries:
+Reversals are compensating ledger events, never edits/deletes. They are conservative: when any dependent operation followed, direct reversal is rejected and no partial stock change is committed. Reversal does not refund an actual bank/cash transfer or delete supplier price history.

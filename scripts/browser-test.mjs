@@ -1,7 +1,7 @@
 import {acceptAppDialogs} from './browser-dialogs.mjs';
 import { chromium, expect } from '@playwright/test';
 import mysql from 'mysql2/promise';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 import { createServer } from 'vite';
 import { resolve } from 'node:path';
@@ -27,14 +27,7 @@ try{
  db='solti_test_e2e_'+Date.now()+'_'+randomBytes(3).toString('hex');
  admin=await mysql.createConnection({host:'127.0.0.1',user:'root',password:'',multipleStatements:true});
  await admin.query(`CREATE DATABASE \`${db}\` CHARACTER SET utf8mb4`);await admin.query(`USE \`${db}\``);
- await admin.query(await readFile('database/migrations/001_foundation.sql','utf8'));
- await admin.query(await readFile('database/migrations/002_rbac.sql','utf8'));
- await admin.query(await readFile('database/migrations/003_rbac_integrity.sql','utf8'));
- await admin.query(await readFile('database/migrations/004_operations.sql','utf8'));
- await admin.query(await readFile('database/migrations/005_reservations.sql','utf8'));
- await admin.query(await readFile('database/migrations/006_sales.sql','utf8'));
- await admin.query(await readFile('database/migrations/007_units.sql','utf8'));
- await admin.query(await readFile('database/migrations/008_categories.sql','utf8'));
+ for(const file of (await readdir('database/migrations')).filter(f=>f.endsWith('.sql')).sort())await admin.query(await readFile('database/migrations/'+file,'utf8'));
  process.env.DB_NAME=db;process.env.APP_ORIGIN='http://127.0.0.1:5174';process.env.SOLTI_API_URL='http://127.0.0.1:4312';
  const {createApp}=await import('../backend/dist/app.js');dbPool=(await import('../backend/dist/db.js')).pool;
  apiApp=await createApp();await apiApp.listen({host:'127.0.0.1',port:4312});
