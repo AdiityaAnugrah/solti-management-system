@@ -11,6 +11,7 @@ const parse=(s:any)=>typeof s==='string'?JSON.parse(s):s;
 const scopeQuery=z.object({business_date:z.iso.date(),channel:z.literal('store').default('store')}).strict();
 const lineSchema=z.object({recipe_id:z.number().int().positive(),quantity:z.number().int().min(0).max(10000000),net_total:decimal}).strict();
 const saleSchema=scopeQuery.extend({
+ order_id:z.number().int().positive().optional(),
  reference:z.string().trim().min(3).max(80),mode:z.enum(['transaction','additional','total']),
  source:z.string().trim().min(2).max(100),payment_method:z.enum(['cash','transfer','other']),
  notes:z.string().max(1000).default(''),lines:z.array(lineSchema).min(1).max(100),
@@ -37,6 +38,18 @@ async function summary(scopeId:number,c?:Connection){
 }
 async function prepare(c:Connection,d:Input){
  const scope=await lockScope(c,d.business_date);if(scope.closed)fail(409,'Hari/kanal ini sudah ditutup oleh rekap. Minta pembukaan ulang beralasan sebelum menambah transaksi.');
+ let orderSnapshot:unknown=null;
+ if(d.order_id){
+  if(d.mode!=='transaction')fail(400,'Pemenuhan pesanan khusus harus berupa satu transaksi penjualan.');
+  const [order]=await rows('SELECT id,status,total_amount,version FROM customer_orders WHERE id=? FOR UPDATE',[d.order_id],c);
+  if(!order)fail(404,'Pesanan khusus tidak ditemukan.');
+  if(order.status!=='ready')fail(409,'Pesanan harus berstatus Siap sebelum diserahkan.');
+  const [link]=await rows('SELECT sale_id FROM order_fulfillments WHERE order_id=? FOR UPDATE',[d.order_id],c);if(link)fail(409,'Pesanan ini sudah diserahkan dan dicatat sebagai penjualan.');
+  const ordered=await rows('SELECT recipe_id,quantity,line_total FROM customer_order_lines WHERE order_id=? ORDER BY recipe_id',[d.order_id],c);
+  if(ordered.length!==d.lines.length||ordered.some(line=>{const supplied=d.lines.find(x=>x.recipe_id===line.recipe_id);return !supplied||supplied.quantity!==line.quantity||!D(supplied.net_total).eq(line.line_total);}))fail(409,'Baris penjualan harus sama persis dengan rincian pesanan yang disepakati.');
+  if(!d.lines.reduce((sum,line)=>sum.plus(line.net_total),D(0)).eq(order.total_amount))fail(409,'Nilai penjualan harus sama dengan total pesanan.');
+  orderSnapshot={id:order.id,version:order.version,status:order.status,total_amount:order.total_amount};
+ }
  // Scope mutex serializes this day's writes. READ COMMITTED avoids cross-scope next-key gaps.
  const existing=await summary(scope.id,c);
  if(d.mode==='total'&&existing.some(l=>!d.lines.some(x=>x.recipe_id===l.recipe_id)))fail(409,'Total hari harus mencakup seluruh produk yang sudah tercatat dalam scope ini.');
@@ -49,7 +62,7 @@ async function prepare(c:Connection,d:Input){
   if(qty>0)deltas.push({recipe_id:line.recipe_id,quantity:qty,net_total:money6(value)});
  }
  if(d.mode==='transaction'&&deltas.length!==d.lines.length)fail(400,'Jumlah transaksi harus lebih besar dari nol.');
- const token=sha(JSON.stringify({scope:scope.id,revision:scope.revision,mode:d.mode,lines:d.lines,existing}));
+ const token=sha(JSON.stringify({scope:scope.id,revision:scope.revision,mode:d.mode,lines:d.lines,existing,order:orderSnapshot}));
  return {scope,existing,deltas,token};
 }
 async function detail(saleId:number,req:FastifyRequest){
@@ -81,10 +94,10 @@ export async function registerSales(app:FastifyInstance){
  });
  app.get('/api/v1/sales/:id',async req=>{requirePermission(req,'sales.read');return detail(z.coerce.number().int().positive().parse((req.params as any).id),req);});
  app.post('/api/v1/sales/preview',async req=>{
-  requirePermission(req,'sales.write');const d=saleSchema.parse(req.body);return transaction(async c=>{const p=await prepare(c,d);return {preview_token:p.token,revision:p.scope.revision,existing:p.existing,lines:p.deltas,quantity:p.deltas.reduce((s,l)=>s+l.quantity,0),net_total:money6(p.deltas.reduce((s,l)=>s.plus(l.net_total),D(0))),closes_scope:d.mode!=='transaction'};},'READ COMMITTED');
+  requirePermission(req,'sales.write');const d=saleSchema.parse(req.body);if(d.order_id)requirePermission(req,'orders.write');return transaction(async c=>{const p=await prepare(c,d);return {preview_token:p.token,revision:p.scope.revision,existing:p.existing,lines:p.deltas,quantity:p.deltas.reduce((s,l)=>s+l.quantity,0),net_total:money6(p.deltas.reduce((s,l)=>s.plus(l.net_total),D(0))),closes_scope:d.mode!=='transaction'};},'READ COMMITTED');
  });
  app.post('/api/v1/sales',async req=>{
-  const u=requirePermission(req,'sales.write'),d=saleSchema.parse(req.body);
+  const u=requirePermission(req,'sales.write'),d=saleSchema.parse(req.body);if(d.order_id)requirePermission(req,'orders.write');
   return keyed(req,async c=>{
    const p=await prepare(c,d);
    if(d.mode!=='transaction'&&d.preview_token!==p.token)fail(409,'Preview rekap belum ada atau sudah berubah. Periksa preview terbaru sebelum posting.');
@@ -102,6 +115,7 @@ export async function registerSales(app:FastifyInstance){
     for(const a of allocations){const lot=lots.find(l=>l.id===a.lot_id)!;await execute('UPDATE finished_lots SET quantity=quantity-? WHERE id=?',[a.quantity,lot.id],c);await execute('INSERT INTO sale_allocations(sale_line_id,lot_id,quantity,unit_cost) VALUES(?,?,?,?)',[created.insertId,lot.id,a.quantity,lot.unit_cost],c);await execute("INSERT INTO finished_movements(lot_id,quantity,kind,reference) VALUES(?,?,'sale',?)",[lot.id,-Number(a.quantity),'Penjualan #'+sale.insertId],c);}
    }
    const cost=money6(cogs);await execute('UPDATE sales SET cogs=? WHERE id=?',[cost,sale.insertId],c);
+   if(d.order_id){await execute('INSERT INTO order_fulfillments(order_id,sale_id,fulfilled_by) VALUES(?,?,?)',[d.order_id,sale.insertId,u.id],c);await execute("UPDATE customer_orders SET status='fulfilled',version=version+1 WHERE id=? AND status='ready'",[d.order_id],c);await audit(c,u.id,'Pesanan khusus diserahkan melalui penjualan','customer_order',d.order_id,{sale_id:sale.insertId,reference:d.reference,total});}
    await execute('UPDATE sales_scopes SET revision=revision+1,closed=? WHERE id=?',[d.mode!=='transaction',p.scope.id],c);
    await audit(c,u.id,'Penjualan diposting','sale',sale.insertId,{mode:d.mode,date:d.business_date,net_total:total,quantity:p.deltas.reduce((n,l)=>n+l.quantity,0)});
    return {id:sale.insertId,net_total:total,closed:d.mode!=='transaction'};

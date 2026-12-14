@@ -4,6 +4,7 @@ import {registerCategoryRoutes} from './category-routes.js';
 import {registerUnitRoutes} from './unit-routes.js';
 import {registerSales} from './sales.js';
 import {registerCorrections} from './corrections.js';
+import {registerOrders} from './orders.js';
 import Fastify from 'fastify';
 import cookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
@@ -29,5 +30,5 @@ export async function createApp(logging=false){
   return reply.status(status).send({code:status>=500?'INTERNAL_ERROR':'REQUEST_ERROR',message:status>=500?'Terjadi masalah pada server. Periksa koneksi database dan coba kembali.':e.message,requestId:req.id});
  });
  app.setNotFoundHandler((req,reply)=>reply.status(404).send({code:'NOT_FOUND',message:'Endpoint tidak ditemukan.',requestId:req.id}));
- await registerRoutes(app);await registerAccessRoutes(app);await registerOperations(app);await registerSales(app);await registerCorrections(app);await registerUnitRoutes(app);await registerCategoryRoutes(app);return app;
+ await registerRoutes(app);await registerAccessRoutes(app);await registerOperations(app);await registerOrders(app);await registerSales(app);await registerCorrections(app);await registerUnitRoutes(app);await registerCategoryRoutes(app);return app;
 }

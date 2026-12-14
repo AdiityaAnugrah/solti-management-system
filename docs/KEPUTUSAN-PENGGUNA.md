@@ -4,6 +4,14 @@ Dokumen ini mencatat jawaban pengguna pada sesi perencanaan. Jika bertentangan d
 contoh/asumsi dokumen awal, keputusan eksplisit dalam dokumen ini menjadi acuan.
 Status: keputusan dan kebutuhan implementasi, bukan fitur yang sudah berjalan.
 
+Status implementasi K02 (15 Desember 2026): fondasi pesanan pelanggan sudah tersedia
+di database dan antarmuka lokal, meliputi pelanggan, snapshot item/harga, jadwal,
+ledger pembayaran/refund, status pemenuhan, audit, dan pengaitan penyerahan ke satu
+penjualan. Daftar pengingat in-app untuk pesanan terlambat/hari ini/7 hari ke depan dan
+cetak ringkasan pesanan juga tersedia. Integrasi batch produksi per pesanan masih menjadi
+pekerjaan lanjutan; kebutuhan pada K02 tetap menjadi target, bukan klaim bahwa semua butir
+telah selesai.
+
 Pembaruan terbaru: pengguna meminta akun Developer awal dengan username aditya,
 pengelolaan role/akun oleh Developer, RBAC berbasis permission dan hierarki tingkat.
 Keputusan ini menggantikan batas empat role awal dan dijabarkan dalam RBAC.md.

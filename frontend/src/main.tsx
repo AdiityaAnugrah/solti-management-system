@@ -14,6 +14,7 @@ import './clean-header.css';
 import './color-modes.css';
 import './sidebar-menu.css';
 import './pwa-install.css';
+import './auth-ui.css';
 const cleanupTheme=initializeTheme();
 if(import.meta.hot)import.meta.hot.dispose(cleanupTheme);
 createRoot(document.getElementById('root')!).render(<React.StrictMode><App/><DialogHost/><InteractionSupport/><Toaster position="top-center" offset={{top:'calc(var(--demo-height, 0px) + 84px)',right:'20px'}} mobileOffset={{top:'calc(var(--demo-height, 0px) + 76px)',right:'16px'}} closeButton visibleToasts={2} duration={4500} containerAriaLabel="Pemberitahuan" toastOptions={{className:'solti-toast',closeButtonAriaLabel:'Tutup pemberitahuan'}}/></React.StrictMode>);

@@ -1,8 +1,10 @@
 .print-document-header{display:none}
+.order-document{display:none}
+.order-reminder-list{display:grid;gap:8px}.order-reminder{display:grid;grid-template-columns:minmax(110px,150px) 1fr auto;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer}.order-reminder:hover{background:var(--surface-hover)}.order-reminder.overdue{border-color:var(--danger)}.order-reminder small{display:block;color:var(--muted);font-size:.85em;margin-top:3px}.reminder-date{font-weight:700}.order-actions{display:flex;justify-content:flex-end;margin-bottom:12px}
 @media print{
- @page solti-report{size:A4 landscape;margin:12mm}
- @page solti-sale{size:A4 portrait;margin:12mm}
- @page{margin:12mm}
+ @page solti-report{size:A4 landscape;margin:18mm}
+ @page solti-sale{size:A4 portrait;margin:18mm}
+ @page{margin:18mm}
  .report-document{page:solti-report}.sale-document{page:solti-sale}
  .print-document-header{display:block!important;margin-bottom:8mm;padding-bottom:5mm;border-bottom:1px solid #777;color:#222}
  .print-identity{display:flex;align-items:center;gap:4mm}.print-identity img{border-radius:50%;flex-shrink:0}.print-identity strong{font-size:10pt;letter-spacing:.04em}.print-identity h1{font-size:18pt;margin:2mm 0 0;line-height:1.25}
@@ -20,6 +22,15 @@
 }
 @media print{.modal:has(.sale-document){page:solti-sale}.modal:has(.sale-document)>.modal-head{display:none!important}}
 @media print{
+ @page solti-order{size:A4 portrait;margin:18mm}
+ body:has(.order-document){background:#fff!important}
+ body:has(.order-document) *{visibility:hidden!important}
+ body:has(.order-document) .order-document,body:has(.order-document) .order-document *{visibility:visible!important}
+ .order-document{display:block!important;position:absolute;left:0;top:0;width:100%;padding:0!important;color:#222!important;background:#fff!important;font:10pt/1.45 Arial,sans-serif;page:solti-order}
+ .order-document header{margin-bottom:8mm;padding-bottom:4mm;border-bottom:1px solid #888}.order-document .print-identity{display:flex;align-items:center;gap:4mm}.order-document .print-identity h1{font-size:18pt;margin:2mm 0 0}.order-document dl{margin:5mm 0 0}.order-document dl>div{display:flex;gap:4mm;margin:1mm 0}.order-document dt{width:28mm;flex:none;color:#555}.order-document dd{margin:0;overflow-wrap:anywhere}
+ .order-document table{width:100%;border-collapse:collapse;table-layout:fixed}.order-document th,.order-document td{padding:3mm 2mm;text-align:left;vertical-align:top;border-bottom:1px solid #bbb;overflow-wrap:anywhere}.order-document th{background:#eee!important}.order-document th:nth-child(n+2),.order-document td:nth-child(n+2){text-align:right}.order-print-totals{margin:6mm 0 0 auto;width:min(80mm,100%)}.order-print-totals p{display:flex;justify-content:space-between;margin:2mm 0}.order-print-notes{margin-top:8mm;white-space:pre-wrap}.order-document>footer{margin-top:16mm;padding-top:3mm;border-top:1px solid #bbb;color:#555;font-size:8pt}
+}
+@media print{
  html,body,#root,.app-shell,.workspace,main{height:auto!important;min-height:0!important;max-height:none!important;background:#fff!important}
  .app-shell{padding-top:0!important}.workspace{display:block!important}main{flex:none!important;padding:0!important;margin:0!important;width:100%!important;max-width:none!important}
  body:has(.report-document),body:has(.report-document) .workspace,body:has(.report-document) main{page:solti-report}
@@ -33,6 +44,8 @@
  .report-document .section-head h2{font-size:14pt!important;margin:0 0 2mm!important;color:#222!important}
  .report-document .section-head p{font-size:9pt!important;color:#444!important;margin:0!important}
  .report-document .table-scroll{width:100%!important}
+ .report-document{padding-inline:3mm!important}
+ .sale-document{padding-inline:3mm!important}
  .report-document td,.report-document th{padding:2mm!important;font-size:8.5pt!important}
  .sale-document .operation-detail-heading{display:flex!important;justify-content:space-between!important;align-items:flex-start!important;margin-bottom:5mm!important}
  .sale-document .info-box{break-inside:avoid!important;border:1px solid #bbb!important;background:#fff!important;color:#222!important}
