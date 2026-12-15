@@ -31,17 +31,17 @@ async function detail(orderId:number,c?:any){
 
 export async function registerOrders(app:FastifyInstance){
  app.get('/api/v1/customers',async req=>{
-  requirePermission(req,'orders.read');const q=z.object({search:z.string().max(100).default(''),include_inactive:z.coerce.boolean().default(false)}).parse(req.query);
-  return rows(`SELECT id,name,phone,email,address,notes,active,created_at FROM customers WHERE (?=1 OR active=1) AND (name LIKE ? OR phone LIKE ?) ORDER BY name,id LIMIT 100`,[q.include_inactive?1:0,`%${q.search}%`,`%${q.search}%`]);
+  requirePermission(req,'orders.read');const q=z.object({search:z.string().max(100).default(''),include_inactive:z.coerce.boolean().default(false),page:z.coerce.number().int().min(1).default(1),limit:z.coerce.number().int().min(1).max(100).default(25)}).parse(req.query),values=[q.include_inactive?1:0,`%${q.search}%`,`%${q.search}%`],[count]=await rows('SELECT COUNT(*) n FROM customers WHERE (?=1 OR active=1) AND (name LIKE ? OR phone LIKE ?)',values);
+  return {data:await rows(`SELECT id,name,phone,email,address,notes,active,created_at FROM customers WHERE (?=1 OR active=1) AND (name LIKE ? OR phone LIKE ?) ORDER BY name,id LIMIT ${q.limit} OFFSET ${(q.page-1)*q.limit}`,values),total:Number(count.n),page:q.page,limit:q.limit};
  });
  app.post('/api/v1/customers',async req=>{
   const actor=requirePermission(req,'orders.write'),d=customerSchema.parse(req.body);
   return keyed(req,async c=>{const result=await execute('INSERT INTO customers(name,phone,email,address,notes,created_by) VALUES(?,?,?,?,?,?)',[d.name,d.phone,d.email,d.address,d.notes,actor.id],c);await execute('INSERT INTO audit_events(user_id,action,entity_type,entity_id,detail) VALUES(?,?,?,?,?)',[actor.id,'Pelanggan ditambahkan','customer',result.insertId,JSON.stringify({name:d.name,phone:d.phone})],c);return {id:result.insertId};});
  });
  app.get('/api/v1/orders/products',async req=>{
-  requirePermission(req,'orders.read');const q=z.object({search:z.string().max(100).default('')}).parse(req.query);
-  const products=await rows(`SELECT r.id,r.sku,r.name,r.version,v.calculation FROM recipes r JOIN recipe_versions v ON v.recipe_id=r.id AND v.version=r.version WHERE r.status='published' AND r.production_mode='stock' AND r.name LIKE ? ORDER BY r.name,r.id LIMIT 100`,[`%${q.search}%`]);
-  return products.map(p=>{const calc=parse(p.calculation);return {id:p.id,sku:p.sku,name:p.name,version:p.version,unit_price:String(calc.selling_price||'0')};});
+  requirePermission(req,'orders.read');const q=z.object({search:z.string().max(100).default(''),page:z.coerce.number().int().min(1).default(1),limit:z.coerce.number().int().min(1).max(100).default(25)}).parse(req.query),values=[`%${q.search}%`],[count]=await rows("SELECT COUNT(*) n FROM recipes WHERE status='published' AND production_mode='stock' AND name LIKE ?",values);
+  const products=await rows(`SELECT r.id,r.sku,r.name,r.version,v.calculation FROM recipes r JOIN recipe_versions v ON v.recipe_id=r.id AND v.version=r.version WHERE r.status='published' AND r.production_mode='stock' AND r.name LIKE ? ORDER BY r.name,r.id LIMIT ${q.limit} OFFSET ${(q.page-1)*q.limit}`,values);
+  return {data:products.map(p=>{const calc=parse(p.calculation);return {id:p.id,sku:p.sku,name:p.name,version:p.version,unit_price:String(calc.selling_price||'0')};}),total:Number(count.n),page:q.page,limit:q.limit};
  });
  app.get('/api/v1/orders',async req=>{
   requirePermission(req,'orders.read');const q=z.object({search:z.string().max(100).default(''),status:z.enum(['confirmed','scheduled','in_production','ready','fulfilled','cancelled']).optional(),from:z.iso.date().optional(),to:z.iso.date().optional(),page:z.coerce.number().int().positive().default(1)}).parse(req.query);
@@ -55,14 +55,14 @@ export async function registerOrders(app:FastifyInstance){
   return {data,total:Number(count.count),page:q.page,limit:25};
  });
  app.get('/api/v1/orders/reminders',async req=>{
-  requirePermission(req,'orders.read');const today=businessDate(),until=new Date(today+'T00:00:00Z');until.setUTCDate(until.getUTCDate()+7);const end=until.toISOString().slice(0,10);
-  return rows(`SELECT o.id,o.reference,o.status,o.scheduled_date,o.scheduled_time,o.fulfillment_type,o.total_amount,
+  requirePermission(req,'orders.read');const q=z.object({page:z.coerce.number().int().min(1).default(1)}).parse(req.query),today=businessDate(),until=new Date(today+'T00:00:00Z');until.setUTCDate(until.getUTCDate()+7);const end=until.toISOString().slice(0,10),[count]=await rows("SELECT COUNT(*) n FROM customer_orders WHERE status IN ('confirmed','scheduled','in_production','ready') AND scheduled_date<=?",[end]);
+  const data=await rows(`SELECT o.id,o.reference,o.status,o.scheduled_date,o.scheduled_time,o.fulfillment_type,o.total_amount,
    COALESCE((SELECT SUM(CASE WHEN p.kind='payment' THEN p.amount ELSE -p.amount END) FROM order_payments p WHERE p.order_id=o.id),0) paid_total,
    GREATEST(o.total_amount-COALESCE((SELECT SUM(CASE WHEN p.kind='payment' THEN p.amount ELSE -p.amount END) FROM order_payments p WHERE p.order_id=o.id),0),0) balance_due,
    c.name customer_name,c.phone customer_phone
    FROM customer_orders o JOIN customers c ON c.id=o.customer_id
    WHERE o.status IN ('confirmed','scheduled','in_production','ready') AND o.scheduled_date<=?
-   ORDER BY o.scheduled_date,o.scheduled_time,o.id LIMIT 50`,[end]).then(list=>list.map(row=>({...row,overdue:String(row.scheduled_date).slice(0,10)<today})));
+   ORDER BY o.scheduled_date,o.scheduled_time,o.id LIMIT 25 OFFSET ${(q.page-1)*25}`,[end]);return {data:data.map(row=>({...row,overdue:String(row.scheduled_date).slice(0,10)<today})),total:Number(count.n),page:q.page,limit:25};
  });
  app.get('/api/v1/orders/:id',async req=>{requirePermission(req,'orders.read');return transaction(c=>detail(id(req),c));});
  app.post('/api/v1/orders',async req=>{
