@@ -7,7 +7,7 @@ import { rows,execute,transaction,audit,type Connection,type IsolationLevel } fr
 import { requireUser,requirePermission,privileged,fail,passwordHash,passwordMatches,createSession,issueSession,setSessionCookie,sha,loadUser } from './auth.js';
 import { hasPermission } from './rbac.js';
 import { config } from './config.js';
-import { recipeSchema,calculateCost,decimal,positive,skuInput,type RecipeDocument,type CostItem } from './domain/costing.js';
+import { recipeSchema,incompleteRecipeImportSchema,calculateCost,decimal,positive,skuInput,type RecipeDocument,type CostItem } from './domain/costing.js';
 import {temporarySku,assignAutomaticSku} from './sku.js';
 import {registerDashboardCharts} from './dashboard-charts.js';
 import {registerGlobalSearch} from './global-search.js';
@@ -163,6 +163,23 @@ export async function registerRoutes(app:FastifyInstance){
   });
  }
  app.post('/api/v1/recipes',async req=>saveRecipe(req));
+ app.post('/api/v1/recipes/import-needs-completion',async req=>{
+  const user=requirePermission(req,'recipes.write'),data=incompleteRecipeImportSchema.parse(req.body);
+  return keyed(req,async c=>{
+   const created=[];
+   for(const source of data.recipes){
+    const category=await resolveCategory(c,'product',undefined,'Perlu diklasifikasikan',user);
+    const doc:RecipeDocument={name:source.name,sku:'',category:category.name,category_id:category.id,production_mode:'stock',yield_qty:'1',order_qty:'1',waste_pct:'0',pricing_mode:'markup',profit_pct:'0',discount_pct:'0',tax_pct:'0',rounding:'1',overhead_enabled:false,costs_confirmed:false,notes:`Status: perlu dilengkapi. Sumber: ${source.source_tab}. Nilai awal hasil/order/produksi adalah placeholder 1 / stock; verifikasi sebelum digunakan. Lengkapi kategori, bahan & jumlah, HPP, mode produksi, pajak, langkah/SOP, dan biaya.\n\n${source.notes}`,status:'needs_completion',items:[],labour:[],expenses:[]};
+    const calculation=await cost(doc,c);
+    const result=await execute('INSERT INTO recipes(sku,name,category,category_id,production_mode,status) VALUES(?,?,?,?,?,?)',[temporarySku(),doc.name,category.name,category.id,doc.production_mode,'needs_completion'],c);
+    doc.sku=await assignAutomaticSku(c,'recipe','product',doc.name,result.insertId);
+    const version=await execute('INSERT INTO recipe_versions(recipe_id,version,document,calculation,status,created_by) VALUES(?,?,?,?,?,?)',[result.insertId,1,JSON.stringify({...doc,version:1}),JSON.stringify(calculation),'needs_completion',user.id],c);
+    created.push({id:result.insertId,sku:doc.sku,version:1,source_tab:source.source_tab});
+    await audit(c,user.id,'Resep sumber diimpor — perlu dilengkapi','recipe',result.insertId,{source_tab:source.source_tab,version:1,status:'needs_completion',recipe_version_id:version.insertId});
+   }
+   return {created,created_count:created.length,status:'needs_completion'};
+  });
+ });
  app.put('/api/v1/recipes/:id',async req=>saveRecipe(req,id(req)));
  app.get('/api/v1/recipes/:id/history',async req=>{requirePermission(req,'costing.read');const q=z.object({page:z.coerce.number().int().min(1).default(1),limit:z.coerce.number().int().min(1).max(100).default(25)}).parse(req.query),recipeId=id(req),[count]=await rows('SELECT COUNT(*) n FROM recipe_versions WHERE recipe_id=?',[recipeId]);return {data:await rows(`SELECT id,version,status,document,calculation,created_at FROM recipe_versions WHERE recipe_id=? ORDER BY version DESC LIMIT ${q.limit} OFFSET ${(q.page-1)*q.limit}`,[recipeId]),total:Number(count.n),page:q.page,limit:q.limit};});
  app.get('/api/v1/costs',async req=>{requirePermission(req,'costs.read');return rows('SELECT * FROM fixed_costs WHERE active=1 ORDER BY id');});

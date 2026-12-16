@@ -35,3 +35,6 @@ dist/
 *.backup
 /release-builds/
 /deployment/private/
+
+# Local business production data must not be committed to the public source repository
+/data/production/

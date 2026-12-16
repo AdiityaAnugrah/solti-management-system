@@ -12,13 +12,16 @@ export const recipeSchema = z.object({
  pricing_mode: z.enum(['markup','margin']), profit_pct: decimal,
  discount_pct: percent, tax_pct: percent, rounding: z.enum(['1','100','500','1000']),
  overhead_enabled: z.boolean(), costs_confirmed: z.boolean(), notes: z.string().max(4000),
- items: z.array(z.object({ item_id:z.number().int().positive(), quantity:decimal, unit:z.string().regex(/^[a-z][a-z0-9_]{0,29}$/).optional(), stage:z.string().max(100) }).strict()).min(1).max(200),
+ items: z.array(z.object({ item_id:z.number().int().positive(), quantity:decimal, unit:z.string().regex(/^[a-z][a-z0-9_]{0,29}$/).optional(), stage:z.string().max(100) }).strict()).max(200),
  labour: z.array(z.object({ name:z.string().min(1).max(100), rate:decimal, hours:decimal, minutes:decimal.refine(s=>new Decimal(s).lt(60),'Menit harus kurang dari 60.') }).strict()).max(50),
  expenses: z.array(z.object({ name:z.string().min(1).max(100), quantity:decimal, unit_cost:decimal, basis:z.enum(['batch','unit','order']), group:z.enum(['packaging','operations']) }).strict()).max(100),
- status:z.enum(['draft','published']), version:z.number().int().nonnegative().optional()
+ status:z.enum(['draft','needs_completion','published']), version:z.number().int().nonnegative().optional()
 }).strict().refine(r => r.pricing_mode !== 'margin' || new Decimal(r.profit_pct).lt(100), { message:'Margin harus kurang dari 100%.', path:['profit_pct'] })
- .refine(r => r.items.some(i=>new Decimal(i.quantity).gt(0)), {message:'Isi setidaknya satu bahan dengan jumlah lebih dari nol.',path:['items']});
+ .refine(r => r.status==='needs_completion' || r.items.some(i=>new Decimal(i.quantity).gt(0)), {message:'Isi setidaknya satu bahan dengan jumlah lebih dari nol.',path:['items']});
 export type RecipeDocument = z.infer<typeof recipeSchema>;
+export const incompleteRecipeImportSchema=z.object({recipes:z.array(z.object({source_tab:z.string().trim().min(1).max(100),name:z.string().trim().min(2).max(150),notes:z.string().max(3500)}).strict()).min(1).max(100)}).strict().superRefine((data,ctx)=>{
+ const tabs=new Set<string>();for(const [index,recipe] of data.recipes.entries()){const key=recipe.source_tab.normalize('NFKC').trim().toLocaleLowerCase('id');if(tabs.has(key))ctx.addIssue({code:'custom',path:['recipes',index,'source_tab'],message:'Nama tab sumber tidak boleh duplikat dalam satu impor.'});tabs.add(key);}
+});
 export interface CostItem { id:number; name:string; unit:string; package_qty:string; package_cost:string; archived?:number; }
 export function calculateCost(doc:RecipeDocument, items:CostItem[], monthlyFixed='0', monthlyTarget=0, taxEnabled=false) {
  const D=(s:Decimal.Value)=>new Decimal(s), warnings:string[]=[];
@@ -31,7 +34,7 @@ export function calculateCost(doc:RecipeDocument, items:CostItem[], monthlyFixed
   const unitCost=D(item.package_cost).div(item.package_qty), cost=unitCost.times(line.quantity);
   return {...line,name:item.name,unit:item.unit,unit_cost:unitCost.toFixed(12),total:cost.toFixed(12)};
  });
- const ingredientCost=Decimal.sum(...lines.map(l=>l.total));
+ const ingredientCost=lines.length?Decimal.sum(...lines.map(l=>l.total)):D(0);
  const labour=doc.labour.reduce((sum,l)=>sum.plus(D(l.rate).times(D(l.hours).plus(D(l.minutes).div(60)))),D(0));
  let packaging=D(0),operations=D(0),orderExtras=D(0);
  for(const e of doc.expenses){ const cost=D(e.quantity).times(e.unit_cost);
@@ -40,6 +43,7 @@ export function calculateCost(doc:RecipeDocument, items:CostItem[], monthlyFixed
   if(e.group==='packaging')packaging=packaging.plus(batch);else operations=operations.plus(batch);
  }
  if(!doc.costs_confirmed) warnings.push('Biaya tambahan belum dikonfirmasi. HPP masih berupa estimasi.');
+ if(doc.status==='needs_completion') warnings.push('Data resep belum lengkap. Resep tersimpan di produksi, tetapi belum tersedia untuk penjualan atau produksi sampai dilengkapi dan diterbitkan.');
  let overhead=D(0);
  if(doc.overhead_enabled){
   if(monthlyTarget<=0) warnings.push('Isi target produksi bulanan untuk menghitung alokasi biaya tetap.');

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { Decimal } from 'decimal.js';
-import { calculateCost,recipeSchema,type RecipeDocument } from '../src/domain/costing.js';
+import { calculateCost,incompleteRecipeImportSchema,recipeSchema,type RecipeDocument } from '../src/domain/costing.js';
 const base:RecipeDocument={name:'Produk uji',sku:'TEST',category:'Bakery',production_mode:'stock',yield_qty:'10',order_qty:'1',waste_pct:'0',pricing_mode:'markup',profit_pct:'50',discount_pct:'0',tax_pct:'0',rounding:'1',overhead_enabled:false,costs_confirmed:true,notes:'',status:'draft',items:[{item_id:1,quantity:'100',stage:''}],labour:[],expenses:[]};
 const item={id:1,name:'Tepung',unit:'gram',package_qty:'1000',package_cost:'10000'};
 test('biaya bahan dan HPP memakai presisi desimal',()=>{const c=calculateCost(base,[item]);assert.equal(c.ingredients,'1000.000000000000');assert.equal(c.unit_cost,'100.000000000000');assert.equal(c.selling_price,'150.000000');});
@@ -15,6 +15,8 @@ test('biaya per order tidak diduplikasi ke semua batch',()=>{const c=calculateCo
 test('waste hanya mengurangi hasil layak satu kali',()=>{const c=calculateCost({...base,waste_pct:'10'},[item]);assert.equal(c.good_yield,'9.000000');assert.ok(new Decimal(c.unit_cost).minus('111.111111111111').abs().lt('0.000000000001'));});
 test('air berbiaya kecil tidak dibulatkan menjadi nol',()=>{const c=calculateCost({...base,items:[{item_id:1,quantity:'3750',stage:''}]},[{...item,package_qty:'19000',package_cost:'5000'}]);assert.equal(new Decimal(c.ingredients).toFixed(6),'986.842105');});
 test('qty nol dan margin 100% ditolak oleh schema',()=>{assert.equal(recipeSchema.safeParse({...base,yield_qty:'0'}).success,false);assert.equal(recipeSchema.safeParse({...base,pricing_mode:'margin',profit_pct:'100'}).success,false);assert.equal(recipeSchema.safeParse({...base,waste_pct:'100'}).success,false);});
+test('perlu dilengkapi boleh tersimpan tanpa komposisi tetapi tidak pernah complete',()=>{const doc={...base,status:'needs_completion' as const,items:[],costs_confirmed:false};assert.equal(recipeSchema.safeParse(doc).success,true);const c=calculateCost(doc,[]);assert.equal(c.complete,false);assert.ok(c.warnings.some(w=>w.includes('belum lengkap')));assert.equal(recipeSchema.safeParse({...doc,status:'published'}).success,false);});
+test('impor resep perlu dilengkapi membatasi jumlah dan menolak tab duplikat',()=>{const record={source_tab:'Salt bread',name:'Salt bread',notes:'Sumber costing'};assert.equal(incompleteRecipeImportSchema.safeParse({recipes:[record]}).success,true);assert.equal(incompleteRecipeImportSchema.safeParse({recipes:[record,{...record,name:'Salt bread copy'}]}).success,false);assert.equal(incompleteRecipeImportSchema.safeParse({recipes:Array(101).fill(record)}).success,false);});
 test('biaya belum dikonfirmasi dan target kosong menimbulkan warning',()=>{const c=calculateCost({...base,costs_confirmed:false,overhead_enabled:true},[item]);assert.equal(c.complete,false);assert.equal(c.warnings.length,2);});
 test('referensi salt bread 178 cocok sebelum pembulatan',async()=>{
  const snapshot=JSON.parse(await readFile(new URL('../../docs/reference-calculation.json',import.meta.url),'utf8'));
