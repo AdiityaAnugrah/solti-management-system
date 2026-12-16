@@ -36,7 +36,7 @@ export const routePermissions:Record<string,string>={
  'POST /api/v1/categories':'settings.write','PUT /api/v1/categories/:id':'settings.write','POST /api/v1/categories/:id/archive':'settings.write',
  'GET /api/v1/settings':'settings.read','PUT /api/v1/settings':'settings.write',
  'GET /api/v1/dashboard':'dashboard.read','GET /api/v1/dashboard/charts':'dashboard.read','GET /api/v1/items':'items.read',
- 'GET /api/v1/items/:id/history':'items.price','POST /api/v1/items':'items.write',
+ 'GET /api/v1/items/:id/history':'items.price','POST /api/v1/items':'items.write','POST /api/v1/items/import-production-source':'items.write',
  'PUT /api/v1/items/:id':'items.write','POST /api/v1/items/:id/archive':'items.archive',
  'POST /api/v1/costing/preview':'costing.read','GET /api/v1/recipes':'recipes.read',
  'POST /api/v1/recipes':'recipes.write','POST /api/v1/recipes/import-needs-completion':'recipes.write','PUT /api/v1/recipes/:id':'recipes.write',

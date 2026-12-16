@@ -22,6 +22,12 @@ export type RecipeDocument = z.infer<typeof recipeSchema>;
 export const incompleteRecipeImportSchema=z.object({recipes:z.array(z.object({source_tab:z.string().trim().min(1).max(100),name:z.string().trim().min(2).max(150),notes:z.string().max(3500)}).strict()).min(1).max(100)}).strict().superRefine((data,ctx)=>{
  const tabs=new Set<string>();for(const [index,recipe] of data.recipes.entries()){const key=recipe.source_tab.normalize('NFKC').trim().toLocaleLowerCase('id');if(tabs.has(key))ctx.addIssue({code:'custom',path:['recipes',index,'source_tab'],message:'Nama tab sumber tidak boleh duplikat dalam satu impor.'});tabs.add(key);}
 });
+export const productionMaterialsImportSchema=z.object({materials:z.array(z.object({source_row:z.number().int().positive(),name:z.string().trim().min(2).max(150),kind:z.enum(['raw','packaging','consumable']),unit:z.string().regex(/^[a-z][a-z0-9_]{0,29}$/),package_qty:positive,package_cost:decimal,location:z.string().trim().min(1).max(80),source_category:z.string().max(80),notes:z.string().max(1000)}).strict()).min(1).max(250)}).strict().superRefine((data,ctx)=>{
+ const rows=new Set<number>();for(const [index,item] of data.materials.entries()){if(rows.has(item.source_row))ctx.addIssue({code:'custom',path:['materials',index,'source_row'],message:'Baris sumber bahan tidak boleh duplikat.'});rows.add(item.source_row);}
+});
+export const productionRecipeImportSchema=z.object({recipes:z.array(z.object({source_tab:z.string().trim().min(1).max(100),name:z.string().trim().min(2).max(150),notes:z.string().max(3500),ingredients:z.array(z.object({source_name:z.string().trim().min(1).max(150),quantity:decimal,unit:z.string().regex(/^[a-z][a-z0-9_]{0,29}$/),master_row:z.number().int().positive().nullable(),stage:z.string().max(100)}).strict()).max(200)}).strict()).min(1).max(100)}).strict().superRefine((data,ctx)=>{
+ const tabs=new Set<string>();for(const [index,recipe] of data.recipes.entries()){const key=recipe.source_tab.normalize('NFKC').trim().toLocaleLowerCase('id');if(tabs.has(key))ctx.addIssue({code:'custom',path:['recipes',index,'source_tab'],message:'Nama tab sumber tidak boleh duplikat dalam satu impor.'});tabs.add(key);}
+});
 export interface CostItem { id:number; name:string; unit:string; package_qty:string; package_cost:string; archived?:number; }
 export function calculateCost(doc:RecipeDocument, items:CostItem[], monthlyFixed='0', monthlyTarget=0, taxEnabled=false) {
  const D=(s:Decimal.Value)=>new Decimal(s), warnings:string[]=[];

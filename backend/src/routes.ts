@@ -7,7 +7,7 @@ import { rows,execute,transaction,audit,type Connection,type IsolationLevel } fr
 import { requireUser,requirePermission,privileged,fail,passwordHash,passwordMatches,createSession,issueSession,setSessionCookie,sha,loadUser } from './auth.js';
 import { hasPermission } from './rbac.js';
 import { config } from './config.js';
-import { recipeSchema,incompleteRecipeImportSchema,calculateCost,decimal,positive,skuInput,type RecipeDocument,type CostItem } from './domain/costing.js';
+import { recipeSchema,productionMaterialsImportSchema,productionRecipeImportSchema,calculateCost,decimal,positive,skuInput,type RecipeDocument,type CostItem } from './domain/costing.js';
 import {temporarySku,assignAutomaticSku} from './sku.js';
 import {registerDashboardCharts} from './dashboard-charts.js';
 import {registerGlobalSearch} from './global-search.js';
@@ -115,6 +115,33 @@ export async function registerRoutes(app:FastifyInstance){
    await audit(c,user.id,'Bahan ditambahkan','item',r.insertId,d);return {id:r.insertId,sku:d.sku};
   });
  });
+ app.post('/api/v1/items/import-production-source',async req=>{
+  const user=requirePermission(req,'items.write'),data=productionMaterialsImportSchema.parse(req.body);
+  return keyed(req,async c=>{
+   const category=await resolveCategory(c,'item',undefined,'Perlu ditinjau',user),created=[] as {id:number;sku:string;source_row:number}[],matched=[] as {id:number;sku:string;source_row:number}[];
+   for(const source of data.materials){
+    const marker=`[SOLTI-CATALOG-V4-MATERIAL:${source.source_row}]`;
+    const [tagged]=await rows('SELECT id,sku FROM items WHERE notes LIKE ? AND archived=0 FOR UPDATE',[`%${marker}%`],c);
+    if(tagged){matched.push({id:tagged.id,sku:tagged.sku,source_row:source.source_row});continue;}
+    const [same]=await rows('SELECT id,sku,notes FROM items WHERE name=? AND unit=? AND package_qty=? AND package_cost=? AND archived=0 FOR UPDATE',[source.name,source.unit,source.package_qty,source.package_cost],c);
+    if(same){
+     if(same.notes&&String(same.notes).includes('[SOLTI-CATALOG-V4-MATERIAL:'))fail(409,`Bahan sumber ${source.name} cocok dengan lebih dari satu baris master; tinjau duplikat sebelum impor.`);
+     const notes=[String(same.notes||'').trim(),marker,`Sumber katalog produksi v4 baris ${source.source_row}; stok awal tidak diimpor.`].filter(Boolean).join('\n');
+     await execute('UPDATE items SET notes=? WHERE id=?',[notes,same.id],c);await audit(c,user.id,'Bahan master cocok dengan katalog sumber','item',same.id,{source_row:source.source_row,stock_imported:false});
+     matched.push({id:same.id,sku:same.sku,source_row:source.source_row});continue;
+    }
+    const [unit]=await rows('SELECT code FROM measurement_units WHERE code=? AND active=1 FOR UPDATE',[source.unit],c);if(!unit)fail(400,`Satuan ${source.unit} untuk ${source.name} tidak aktif di katalog SOLTI.`);
+    cost12(new Decimal(source.package_cost).div(source.package_qty));
+    const notes=[marker,`Sumber katalog produksi v4 baris ${source.source_row}; kategori sumber: ${source.source_category||'kosong'}. Isi dan harga kemasan adalah referensi sumber untuk ditinjau. Stok awal sengaja 0; masukkan saldo hanya setelah hitung fisik.` ,source.notes].filter(Boolean).join('\n').slice(0,4000);
+    const result=await execute('INSERT INTO items(sku,name,category,category_id,kind,unit,package_qty,package_cost,stock,min_stock,location,supplier,expiry_tracking,review_days,reviewed_at,notes) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',[temporarySku(),source.name,category.name,category.id,source.kind,source.unit,source.package_qty,source.package_cost,'0','0',source.location,'',false,30,businessDate(),notes],c);
+    const sku=await assignAutomaticSku(c,'item',source.kind,source.name,result.insertId);
+    await execute('INSERT INTO item_prices(item_id,package_qty,package_cost) VALUES(?,?,?)',[result.insertId,source.package_qty,source.package_cost],c);
+    await audit(c,user.id,'Bahan master dari katalog produksi diimpor; stok awal nol','item',result.insertId,{source_row:source.source_row,source_category:source.source_category,package_qty:source.package_qty,package_cost:source.package_cost,opening_stock:'0'});
+    created.push({id:result.insertId,sku,source_row:source.source_row});
+   }
+   return {created_count:created.length,matched_count:matched.length,total:data.materials.length,opening_stock:'0',status:'needs_review'};
+  });
+ });
  app.put('/api/v1/items/:id',async req=>{
   const user=requirePermission(req,'items.write'),d=itemSchema.parse(req.body),itemId=id(req);if(!d.version)fail(400,'Versi data diperlukan.');
   cost12(new Decimal(d.package_cost).div(d.package_qty));
@@ -164,20 +191,39 @@ export async function registerRoutes(app:FastifyInstance){
  }
  app.post('/api/v1/recipes',async req=>saveRecipe(req));
  app.post('/api/v1/recipes/import-needs-completion',async req=>{
-  const user=requirePermission(req,'recipes.write'),data=incompleteRecipeImportSchema.parse(req.body);
+  const user=requirePermission(req,'recipes.write'),data=productionRecipeImportSchema.parse(req.body);
   return keyed(req,async c=>{
-   const created=[];
+   const linked=[] as {id:number;sku:string;version:number;source_tab:string;linked_ingredients:number;unmatched_ingredients:number}[],alreadyLinked:string[]=[];
+   const materials=await rows('SELECT id,notes FROM items WHERE notes LIKE ? AND archived=0 FOR UPDATE',['%[SOLTI-CATALOG-V4-MATERIAL:%'],c),itemBySourceRow=new Map<number,number>();
+   for(const material of materials){const match=String(material.notes||'').match(/\[SOLTI-CATALOG-V4-MATERIAL:(\d+)\]/);if(match)itemBySourceRow.set(Number(match[1]),material.id);}
+   if(!itemBySourceRow.size)fail(409,'Impor katalog bahan dahulu sebelum menghubungkan komposisi resep.');
+   const existing=await rows("SELECT r.id,r.name,r.sku,r.category,r.category_id,r.production_mode,r.status,r.version,v.document FROM recipes r JOIN recipe_versions v ON v.recipe_id=r.id AND v.version=r.version WHERE r.status='needs_completion' FOR UPDATE",[],c);
+   const category=await resolveCategory(c,'product',undefined,'Perlu diklasifikasikan',user);
    for(const source of data.recipes){
-    const category=await resolveCategory(c,'product',undefined,'Perlu diklasifikasikan',user);
-    const doc:RecipeDocument={name:source.name,sku:'',category:category.name,category_id:category.id,production_mode:'stock',yield_qty:'1',order_qty:'1',waste_pct:'0',pricing_mode:'markup',profit_pct:'0',discount_pct:'0',tax_pct:'0',rounding:'1',overhead_enabled:false,costs_confirmed:false,notes:`Status: perlu dilengkapi. Sumber: ${source.source_tab}. Nilai awal hasil/order/produksi adalah placeholder 1 / stock; verifikasi sebelum digunakan. Lengkapi kategori, bahan & jumlah, HPP, mode produksi, pajak, langkah/SOP, dan biaya.\n\n${source.notes}`,status:'needs_completion',items:[],labour:[],expenses:[]};
+    const prior=existing.find(r=>{const d=parseJson(r.document) as RecipeDocument;return d.notes?.includes(`Sumber: ${source.source_tab}.`);});
+    if(prior&&(parseJson(prior.document) as RecipeDocument).notes?.includes('[SOLTI-CATALOG-V4-LINKED]')){alreadyLinked.push(source.source_tab);continue;}
+    const items=source.ingredients.flatMap(line=>{const itemId=line.master_row===null?undefined:itemBySourceRow.get(line.master_row);return itemId?[{item_id:itemId,quantity:line.quantity,unit:line.unit,stage:line.stage}]:[];});
+    const unmatched=source.ingredients.filter(line=>line.master_row===null||!itemBySourceRow.has(line.master_row)).map(line=>line.source_name);
+    let doc:RecipeDocument;
+    if(prior){
+     const old=parseJson(prior.document) as RecipeDocument;
+     const notes=`${old.notes||''}\n\n[SOLTI-CATALOG-V4-LINKED] Komposisi sumber ditautkan otomatis ke master bahan yang cocok. Baris yang belum cocok: ${unmatched.length?unmatched.join(', '):'tidak ada'}.`;
+     doc={...old,name:source.name,items,notes,status:'needs_completion'};
+    }else{
+     const note=`Status: perlu dilengkapi. Sumber: ${source.source_tab}. Angka awal hasil/order/produksi adalah placeholder 1 / stock; verifikasi sebelum digunakan. Kategori, bahan yang belum cocok, HPP, mode produksi, pajak, langkah/SOP dan biaya perlu ditinjau.\n\n${source.notes}\n\n[SOLTI-CATALOG-V4-LINKED] Komposisi sumber ditautkan otomatis. Baris yang belum cocok: ${unmatched.length?unmatched.join(', '):'tidak ada'}.`;
+     doc={name:source.name,sku:'',category:category.name,category_id:category.id,production_mode:'stock',yield_qty:'1',order_qty:'1',waste_pct:'0',pricing_mode:'markup',profit_pct:'0',discount_pct:'0',tax_pct:'0',rounding:'1',overhead_enabled:false,costs_confirmed:false,notes:note.slice(0,4000),status:'needs_completion',items,labour:[],expenses:[]};
+    }
+    const normalized=await normalizeRecipeUnits(doc,c);doc=normalized;
     const calculation=await cost(doc,c);
-    const result=await execute('INSERT INTO recipes(sku,name,category,category_id,production_mode,status) VALUES(?,?,?,?,?,?)',[temporarySku(),doc.name,category.name,category.id,doc.production_mode,'needs_completion'],c);
-    doc.sku=await assignAutomaticSku(c,'recipe','product',doc.name,result.insertId);
-    const version=await execute('INSERT INTO recipe_versions(recipe_id,version,document,calculation,status,created_by) VALUES(?,?,?,?,?,?)',[result.insertId,1,JSON.stringify({...doc,version:1}),JSON.stringify(calculation),'needs_completion',user.id],c);
-    created.push({id:result.insertId,sku:doc.sku,version:1,source_tab:source.source_tab});
-    await audit(c,user.id,'Resep sumber diimpor — perlu dilengkapi','recipe',result.insertId,{source_tab:source.source_tab,version:1,status:'needs_completion',recipe_version_id:version.insertId});
+    let recipeId:number,versionNumber:number,sku:string;
+    if(prior){recipeId=Number(prior.id);versionNumber=Number(prior.version)+1;sku=prior.sku;await execute('UPDATE recipes SET version=? WHERE id=?',[versionNumber,recipeId],c);}
+    else{const result=await execute('INSERT INTO recipes(sku,name,category,category_id,production_mode,status) VALUES(?,?,?,?,?,?)',[temporarySku(),doc.name,category.name,category.id,doc.production_mode,'needs_completion'],c);recipeId=Number(result.insertId);sku=await assignAutomaticSku(c,'recipe','product',doc.name,recipeId);versionNumber=1;}
+    const version=await execute('INSERT INTO recipe_versions(recipe_id,version,document,calculation,status,created_by) VALUES(?,?,?,?,?,?)',[recipeId,versionNumber,JSON.stringify({...doc,sku,version:versionNumber}),JSON.stringify(calculation),'needs_completion',user.id],c);
+    for(const line of doc.items)await execute('INSERT INTO recipe_lines(recipe_version_id,item_id,quantity,stage) VALUES(?,?,?,?)',[version.insertId,line.item_id,line.quantity,line.stage],c);
+    linked.push({id:recipeId,sku,version:versionNumber,source_tab:source.source_tab,linked_ingredients:doc.items.length,unmatched_ingredients:unmatched.length});
+    await audit(c,user.id,'Komposisi katalog produksi ditautkan — perlu dilengkapi','recipe',recipeId,{source_tab:source.source_tab,version:versionNumber,linked_ingredients:doc.items.length,unmatched_ingredients:unmatched.length,status:'needs_completion',recipe_version_id:version.insertId});
    }
-   return {created,created_count:created.length,status:'needs_completion'};
+   return {linked,linked_count:linked.length,linked_ingredient_count:linked.reduce((n,r)=>n+r.linked_ingredients,0),unmatched_ingredient_count:linked.reduce((n,r)=>n+r.unmatched_ingredients,0),already_linked:alreadyLinked.length,already_linked_tabs:alreadyLinked,status:'needs_completion'};
   });
  });
  app.put('/api/v1/recipes/:id',async req=>saveRecipe(req,id(req)));
